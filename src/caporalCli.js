@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const colors = require('colors');
-const VpfParser = require('./parser/VpfParser.js');
 const BpParser = require('./parser/BpParser.js');
+const {FullDuplicates, ShowProspect, PreparateTable, SemiDuplicates} = require('../checkduplicates.js');
 
 const vg = require('vega');
 const vegalite = require('vega-lite');

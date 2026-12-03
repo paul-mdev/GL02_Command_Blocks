@@ -1,5 +1,5 @@
 const fs = require('fs'); // Import des fonctions de node avec fs
-const VpfParser = require('./src/parser/VpfParser.js'); // On récupère le VpfParser
+const BpParser = require('./src/parser/BpParser.js');        // On récupère le BpParser
 
 function isduplicate(a, b){             // Prend deux prospects et compare chaque élément sauf remarque
         if(a.name === b.name
@@ -88,7 +88,7 @@ function organize_semiduplicates(dup_id, table){         // On veut ranger la li
 /*---------------------------Code Export------------------------------------*/
 
 function PreparateTable(data){                      // Renvoie le tableau avec tous les prospects séparés
-    const parser = new VpfParser(false, false);
+    const parser = new BpParser();
     parser.parse(data);
     return parser.parsedProspects;             
 }
