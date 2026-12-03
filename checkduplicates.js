@@ -1,25 +1,5 @@
 const fs = require('fs'); // Import des fonctions de node avec fs
 const VpfParser = require('./src/parser/VpfParser.js'); // On récupère le VpfParser
-const readline = require('node:readline/promises');
-const DATE_REGEX = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})/;
-
-async function ask(question) {              // Base pour poser une question à l'utilisateur
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    return (await rl.question(question)).trim();
-  } finally {
-    rl.close(); // sans ça, le programme reste bloqué à attendre
-  }
-}
-
-async function confirm(question) {          // Pose une question en oui ou non, renvoie true ou false
-  while (true) {
-    const answer = (await ask(question + ' (o/n) ')).toLowerCase();
-    if (answer === 'o' || answer === 'oui') return true;
-    if (answer === 'n' || answer === 'non') return false;
-    console.log('Répondez par oui ou non || o/n');
-  }
-}
 
 function isduplicate(a, b){             // Prend deux prospects et compare chaque élément sauf remarque
         if(a.name === b.name
@@ -35,11 +15,11 @@ function isduplicate(a, b){             // Prend deux prospects et compare chaqu
       }
 }
 
-function checkAllduplicates(data){                  // Vérifie en croisant tous les prospects si il y a des doublons
+function checkFullduplicates(table){                  // Vérifie en croisant tous les prospects si il y a des doublons complets
     let dup = [];
-    for (let i = 0; i < data.length; i++) {                  
-        for (let j = i + 1; j < data.length; j++) {
-            if (isduplicate(data[i], data[j])) {
+    for (let i = 0; i < table.length; i++) {                  
+        for (let j = i + 1; j < table.length; j++) {
+            if (isduplicate(table[i], table[j])) {
                 if (!dup.includes(i)){dup.push(i)}
                 if (!dup.includes(j)){dup.push(j)}
             }
@@ -48,14 +28,27 @@ function checkAllduplicates(data){                  // Vérifie en croisant tous
     return dup;
 }
 
-function organize_duplicates(dup_id, data){         // On veut ranger la liste duplicates_id pour avoir des sous-listes de même prospects
+function checkSemiduplicates(table){                  // Vérifie en croisant tous les prospects si il y a des doublons partiels (même entreprise)
+    let dup = [];
+    for (let i = 0; i < table.length; i++) {
+        for (let j = i + 1; j < table.length; j++) {
+            if (table[i].company === table[j].company) {
+                if (!dup.includes(i)){dup.push(i)}
+                if (!dup.includes(j)){dup.push(j)}
+            }
+        }
+    }
+    return dup;
+}
+
+function organize_fullduplicates(dup_id, table){         // On veut ranger la liste duplicates_id pour avoir des sous-listes de même prospects
         let index = 0;
         let duplicates = [];
         for (let i=0; i < dup_id.length; i++){
             if(!duplicates.flat(Infinity).includes(dup_id[i])){
                 duplicates.push([]);
                 for (let j=i+1; j < dup_id.length; j++){
-                    if(isduplicate(data[dup_id[i]], data[dup_id[j]])){
+                    if(isduplicate(table[dup_id[i]], table[dup_id[j]])){
                         if(!duplicates.flat(Infinity).includes(dup_id[i])){
                             duplicates[index].push(dup_id[i]);
                         }
@@ -68,123 +61,73 @@ function organize_duplicates(dup_id, data){         // On veut ranger la liste d
             }
         }
         return duplicates;
-    }
+}
 
-async function ShowDuplicates(data, dup, num) {        // Tout ce qu'il faut faire pour chaque groupe de doublon
-    let toShow = [];
-    for (let i=0; i < dup.length; i++){
-        toShow.push(dup[i]);
-    }
-    console.log('\n\nDoublons '+num+'\nPositions : ', toShow);
-
-    console.log('Nom : ' + data[dup[0]].name);
-
-    if(await confirm("Voulez vous afficher ce prospect?")){
-        for (let i=0; i < dup.length; i++){
-            console.log('Prospect ' + (i+1) + ' :\n', data[dup[i]]);
+function organize_semiduplicates(dup_id, table){         // On veut ranger la liste duplicates_id pour avoir des sous-listes de même prospects
+        let index = 0;
+        let duplicates = [];
+        for (let i=0; i < dup_id.length; i++){
+            if(!duplicates.flat(Infinity).includes(dup_id[i])){
+                duplicates.push([]);
+                for (let j=i+1; j < dup_id.length; j++){
+                    if(table[dup_id[i]].company === table[dup_id[j]].company){
+                        if(!duplicates.flat(Infinity).includes(dup_id[i])){
+                            duplicates[index].push(dup_id[i]);
+                        }
+                        if(!duplicates.flat(Infinity).includes(dup_id[j])){
+                            duplicates[index].push(dup_id[j]);
+                        }
+                    }
+                }
+                index = index + 1;
+            }
         }
-    };
+        return duplicates;
 }
 
-function splitRemark(remark) {                      // Découpe une remarque selon ';'
-  return (remark || '').split(';');
+/*---------------------------Code Export------------------------------------*/
+
+function PreparateTable(data){                      // Renvoie le tableau avec tous les prospects séparés
+    const parser = new VpfParser(false, false);
+    parser.parse(data);
+    return parser.parsedProspects;             
 }
 
-function dateKey(entry) {                         // Transforme la date d'une entrée en nombre triable (20230412 pour le 12/04/23)
-  const m = entry.match(DATE_REGEX);
-  if (!m) return null;                                   // entrée sans date
-  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
-  return year * 10000 + Number(m[2]) * 100 + Number(m[1]);
-}
-
-function MergeRemarks(data, dup){               // Regroupe les remarques de plusieurs prospects en une seule, triée par date croissante
-    prospects = [];
-    for (let i of dup){
-        prospects.push(data[i])
-    }
-    const seen = new Set();
-    const entries = [];
-
-    for (const prospect of prospects) {
-        for (const raw of splitRemark(prospect.remark)) {
-        const text = raw.replace(/\s+/g, ' ').trim();
-        if (!text || seen.has(text)) continue;             // ignore les vides et les entrées identiques
-        seen.add(text);
-        entries.push({ text, key: dateKey(text) });
-        }
-    }
-
-    entries.sort((a, b) => {
-        if (a.key === null && b.key === null) return 0;
-        if (a.key === null) return 1;                        // sans date : à la fin
-        if (b.key === null) return -1;
-        return a.key - b.key;                                // du plus ancien au plus récent
-    });
-
-    return entries.map((e) => e.text).join('; ');
-}
-
-async function DeleteDuplicates(data, dup, new_data){
-    if(await confirm("Voulez-vous garder tous les prospects?")){
-        return;
-    }else if(await confirm("Voulez-vous concaténer les remarques?")){
-        let remarque = MergeRemarks(data, dup);
-        prosp_ex = data[dup[0]];
-        prosp_ex.remark = remarque;
-        console.log(prosp_ex);
-        if(await confirm('Voulez vous ne garder que ce prospect?')){
-            new_data.push(prosp_ex);
-        }
-    };
-}
-
-/*---------------------------Code Main------------------------------------*/
-
-async function main(){
+function FullDuplicates(data){
 
     // Préparation du tableau
-
-    const data = process.argv[2]; // Récupère le fichier qu'on a mis en argument, "2" parce que c'est comme ça hein 0 pour node et 1 pour checkduplicates.js
-    if (!data) {
-    console.error('Usage : node checkduplicates.js <fichier>');
-    process.exit(1);
-    }
-
-    const content = fs.readFileSync(data, 'utf-8'); 
-    const parser = new VpfParser(false, false);
-    parser.parse(content);
-    const records = parser.parsedProspects                 // records est donc le tableau avec tous les prospects séparés
-    
-    /*-------------------------Début du code avec le tableau prêt------------------------------------------*/
-
+    const records = PreparateTable(data);
 
     // Liste de tous les prospects qui sont en double dans le tableau
-    let duplicates_id = checkAllduplicates(records);
+    let duplicates_id = checkFullduplicates(records);
 
     // On veut ranger la liste duplicates_id pour avoir des sous-listes de même prospects
-    let duplicates = organize_duplicates(duplicates_id, records);
-    
+    let duplicates = organize_fullduplicates(duplicates_id, records);
 
-    // On fini le programme si il n'y a pas de doublon
-    if (duplicates_id.length === 0){                    
-        console.log("Pas de doublon dans ce fichier");
-        return
-    }
+    return duplicates;
+}
 
-    // Pour chaque groupe de doublons
-    let new_records = [];
-    for (let i=0; i < duplicates.length; i++){                  
-        await ShowDuplicates(records, duplicates[i], i+1);      // On propose l'affichage 
-        await DeleteDuplicates(records, duplicates[i], new_records);         // On propose de choisir celui à garder
-    }
+function SemiDuplicates(data){
 
-    for (let i=0; i<records.length; i++){
-        if (!duplicates_id.includes(i)){
-            new_records.push(records[i]);
-        }
-    }
-    console.log('New records = \n', new_records);
+    // Préparation du tableau
+    const records = PreparateTable(data);
 
-};
+    // Liste de tous les prospects qui sont en double dans le tableau
+    let duplicates_id = checkSemiduplicates(records);
 
-main();
+    // On veut ranger la liste duplicates_id pour avoir des sous-listes de même prospects
+    let duplicates = organize_semiduplicates(duplicates_id, records);
+
+    return duplicates;
+}
+
+function ShowProspect(data, id){
+    const records = PreparateTable(data);
+    return records[id];
+}
+
+function DeleteDuplicates(data, dup, new_data){
+
+}
+
+module.exports = {FullDuplicates, ShowProspect, PreparateTable, SemiDuplicates};
