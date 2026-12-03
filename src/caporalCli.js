@@ -1,42 +1,27 @@
+#!/usr/bin/env node
 const fs = require('fs');
-const colors = require('colors');
-const VpfParser = require('./parser/VpfParser.js');
-
-const vg = require('vega');
-const vegalite = require('vega-lite');
+const BpParser = require('./parser/BpParser.js');
 
 const cli = require("@caporal/core").default;
 
 cli
-	.version('vpf-parser-cli')
+	.name('SyncProspect')
+	.bin('syncprospect')
 	.version('0.07')
-	// check Vpf
-	.command('check', 'Check if <file> is a valid Vpf file')
-	.argument('<file>', 'The file to check with Vpf parser')
-	.option('-s, --showSymbols', 'log the analyzed symbol at each step', { validator : cli.BOOLEAN, default: false })
-	.option('-t, --showTokenize', 'log the tokenization results', { validator: cli.BOOLEAN, default: false })
-	.action(({args, options, logger}) => {
-		console.log("Checking file: "+args.file);
-		fs.readFile(args.file, 'utf8', function (err,data) {
-			if (err) {
-				return logger.warn(err);
-			}
-	  
-			var analyzer = new VpfParser(options.showTokenize, options.showSymbols);
-			analyzer.parse(data);
-			
-			if(analyzer.errorCount === 0){
-				logger.info("The .vpf file is a valid vpf file".green);
-			}else{
-				logger.info("The .vpf file contains error".red);
-			}
-			
-			logger.debug(analyzer.parsedProspects);
-
+	.command('charger', 'Charger et valider une base de fichiers BP')
+	.argument('<base...>', 'Fichiers .bp et/ou dossiers à charger')
+	.option('--strict', 'Ne conserver aucun prospect en présence d’une anomalie', { validator: cli.BOOLEAN, default: false })
+	.action(async ({args, options, logger}) => {
+		const analyzer = new BpParser();
+		const result = await analyzer.load(args.base, options.strict);
+		result.anomalies.forEach((anomaly) => {
+			const location = anomaly.line ? `${anomaly.file}:${anomaly.line}` : anomaly.file;
+			logger.warn(`${location} [${anomaly.code}] ${anomaly.message}`);
 		});
-			
+		logger.info(`Fichiers : ${result.files.length} | Domaines : ${result.domainCount} | Prospects lus : ${result.recordCount} | Valides : ${result.validCount} | Rejetés : ${result.rejectedCount} | Avertissements : ${result.warningCount}`);
+		process.exitCode = result.exitCode;
 	})
-	
+
 	// readme
 	.command('readme', 'Display the README.md file')
 	.action(({args, options, logger}) => {
