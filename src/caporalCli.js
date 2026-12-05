@@ -2,7 +2,7 @@
 const fs = require('fs');
 const colors = require('colors');
 const BpParser = require('./parser/BpParser.js');
-const {FullDuplicates, ShowProspect, PreparateTable, SemiDuplicates} = require('../checkduplicates.js');
+const {Duplicates, PreparateTable, describeProspect} = require('../checkduplicates.js');
 
 const vg = require('vega');
 const vegalite = require('vega-lite');
@@ -42,61 +42,38 @@ cli
 	})
 
 	// duplicates
-	.command('duplicates', 'Check duplicates in <file> and merge remarks')
-	.argument('<file>', 'The file to check for duplicates')
-	.option('-s, --showDuplicates', 'log the duplicates found', { validator : cli.BOOLEAN, default: false })
+	.command('duplicates', 'Chercher les doublons dans un fichier')
+	.argument('<file>', 'Le fichier .bp à analyser')
+	.option('-s, --show', 'Afficher les détails des doublons trouvés', { validator : cli.BOOLEAN, default: false })
 	.action(({args, options, logger}) => {
-		console.log("Checking duplicates in file: "+args.file);
-		fs.readFile(args.file, 'utf8', function (err,data) {
+		fs.readFile(args.file, 'utf8', async function (err,data) {
 			if (err) {
 				return logger.warn(err);
 			}
-			let fullduplicates = FullDuplicates(data);
+			const records = await PreparateTable(args.file);
+			let duplicates = Duplicates(records);
 
-			if(fullduplicates.length === 0){
-				logger.info("No full duplicates found in the file".green);
+			if(duplicates.length === 0){
+				logger.info("Pas de doublons trouvés".green);
 			}else{
-				logger.info("Full duplicates found positions: ");
-				for(let i = 0; i < fullduplicates.length; i++){
-					logger.info("Duplicate group "+(i+1)+": "+fullduplicates[i].join(", "));
-				}
+				logger.info("Doublons trouvés à ces positions: ");
+				const categories = Object.entries(duplicates);   // [["samePerson", [[1, 3], [2, 4]]], ["sameCompany", [[...]]]]
 
-				//Option showDuplicates
-				if(options.showDuplicates){
-					logger.info("Full duplicates found details: ");
-					for(let i=0; i<fullduplicates.length;i++){
-						logger.info("Duplicate group "+(i+1)+": ");
-						for(j=0;j<fullduplicates[i].length;j++){
-							let prospect = ShowProspect(data, fullduplicates[i][j]);
-							logger.info(JSON.stringify(prospect, null, 2));
+				for (const [key, groups] of categories) {
+					if (groups.length === 0) continue;            // rien dans cette catégorie : on passe
+
+					logger.info('---------' + key + ":"+ '---------');
+					groups.forEach((group, i) => {
+						logger.info("  Groupe de doublons " + (i + 1) + ": " + group.join(", "));
+
+						if (options.show) {                       // option --show
+							group.forEach((index) => logger.info("    [" + index + "] " + describeProspect(records[index])));
 						}
-					}
-				}
-			}
-
-			let semiduplicates = SemiDuplicates(data);
-			if(semiduplicates.length === 0){
-				logger.info("No semi duplicates found in the file".green);
-			}else{
-				logger.info("Semi duplicates found positions: ");
-				for(let i = 0; i < semiduplicates.length; i++){
-					logger.info("Duplicate group "+(i+1)+": "+semiduplicates[i].join(", "));
-					logger.info("For the company: "+ShowProspect(data, semiduplicates[i][0]).company);
-				}
-
-				//Option showDuplicates
-				if(options.showDuplicates){
-					logger.info("Semi duplicates found details: ");
-					for(let i=0; i<semiduplicates.length;i++){
-						logger.info("Duplicate group "+(i+1)+": ");
-						for(j=0;j<semiduplicates[i].length;j++){
-							let prospect = ShowProspect(data, semiduplicates[i][j]);
-							logger.info(JSON.stringify(prospect, null, 2));
-						}
-					}
+					});
 				}
 			}
 		});
+
 			
 	})
 
