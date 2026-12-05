@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
 
 // printf "%0*d" width num
 function leftFillNum(num, targetLength) {
@@ -17,9 +17,28 @@ const ajoutLigne = (annee, mois, jours, heure, minute, seconde, nomCommercial, f
   return nouvelleLigne;
 }
 
-const totauxCommercial = () => {
-// fonction non implementée pour l'instant
-}
+const totauxCommercial = async() => {
+  let data = await readFile('BASE/journal_imports.txt', 'utf8', (err, data) => {});
+  let totalDepot = 0;
+  let totalAjoutes = 0;
+  let totalFusionnes = 0;
+  let totalRejetes = 0;
+  let dateDernierDepot = '';
+  data = data.split('\n');
+  for (let i = 0; i < data.length; i++) {
+    let ligne = data[i];
+    if (ligne == '') { continue; }      // on ignore les lignes vides
+    let champs = ligne.split(';');
+    totalDepot += 1;
+    totalAjoutes += parseInt(champs[4]);
+    totalFusionnes += parseInt(champs[5]);
+    totalRejetes += parseInt(champs[6]);
+    if (dateDernierDepot < champs[0] || dateDernierDepot == '') {
+      dateDernierDepot = champs[0];
+    }
+  }
+  return { totalDepot, totalAjoutes, totalFusionnes, totalRejetes, dateDernierDepot };
+} 
 
 const parseurJournal = () => {
   var data = "2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12\n2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12\n2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12\n";
@@ -27,7 +46,7 @@ const parseurJournal = () => {
   data = data.split(separator);
   data = data.filter((val, idx) => !val.match(separator));      // on enlève les séparateurs 
   // en construction
-  
+  let erreurs = 0;
   return data, erreurs;
 }
 
@@ -39,5 +58,9 @@ if (false) {      //commande de test
   console.log(leftFillNum(n, 2));
 }
 
+const gestionDesErreurs = (erreurs) => {}
 
-export { ajoutLigne };
+console.log(await totauxCommercial());
+
+//export { ajoutLigne };
+
