@@ -19,9 +19,13 @@ node src/caporalCli.js charger data_SujetB
 node src/caporalCli.js charger data_SujetB --strict
 ```
 
-## Charger un fichier vcf (EF01)
+## Charger un fichier VCF
 ```powershell
-node src/caporalCli.js charger data_SujetB
-node src/caporalCli.js charger data_SujetB --strict
+node src/caporalCli.js charger-vcf .\contacts.vcf
 ```
-node src\caporalCli.js charger-vcf .\contacts.vcf
+
+## Exporter une base BP (EF05)
+```powershell
+node src/caporalCli.js exporter-bp .\data_SujetB --sortie .\prospects.bp
+node src/caporalCli.js exporter-bp .\data_SujetB --sortie .\prospects.bp --domaine "Boissons et fontaine à eau" --forcer
+```
