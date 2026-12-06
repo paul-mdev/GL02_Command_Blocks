@@ -2,6 +2,7 @@
 const fs = require('fs');
 const colors = require('colors');
 const BpParser = require('./parser/BpParser.js');
+const VcfParser = require('./parser/VcfParser.js');
 const {Duplicates, PreparateTable, describeProspect} = require('../checkduplicates.js');
 
 const vg = require('vega');
@@ -24,6 +25,19 @@ cli
 			logger.warn(`${location} [${anomaly.code}] ${anomaly.message}`);
 		});
 		logger.info(`Fichiers : ${result.files.length} | Domaines : ${result.domainCount} | Prospects lus : ${result.recordCount} | Valides : ${result.validCount} | Rejetés : ${result.rejectedCount} | Avertissements : ${result.warningCount}`);
+		process.exitCode = result.exitCode;
+	})
+	.command('charger-vcf', 'Charger et valider un fichier VCF')
+	.argument('<file>', 'Fichier .vcf à charger')
+	.option('--strict', 'Ne conserver aucun prospect en présence d’une anomalie', { validator: cli.BOOLEAN, default: false })
+	.action(async ({args, options, logger}) => {
+		const analyzer = new VcfParser();
+		const result = await analyzer.load(args.file, options.strict);
+		result.anomalies.forEach((anomaly) => {
+			const location = anomaly.line ? `${anomaly.file}:${anomaly.line}` : anomaly.file;
+			logger.warn(`${location} [${anomaly.code}] ${anomaly.message}`);
+		});
+		logger.info(`Prospects lus : ${result.recordCount} | Valides : ${result.validCount} | Rejetés : ${result.rejectedCount}`);
 		process.exitCode = result.exitCode;
 	})
 
@@ -78,4 +92,12 @@ cli
 	})
 
 
-cli.run(process.argv.slice(2));
+const EF_COMMANDS = new Set(['coordination', 'vue-secteurs', 'chronologie']);
+if (EF_COMMANDS.has(process.argv[2])) {
+	import('./index.mjs').catch((error) => {
+		console.error(error.message);
+		process.exitCode = error.code || 3;
+	});
+} else {
+	cli.run(process.argv.slice(2));
+}
