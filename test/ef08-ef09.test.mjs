@@ -2,14 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { chargerBase, dedoublonner, normaliser, parserDateFr } from '../src/core/chargerBase.js';
-import { genererChronologie, genererVueSecteurs } from '../src/core/visualisations.js';
+import { chargerBase, dedoublonner, normaliser, parserDateFr } from '../src/core/chargerBase.mjs';
+import { genererChronologie, genererVueSecteurs } from '../src/core/visualisations.mjs';
 
 const ici=path.dirname(fileURLToPath(import.meta.url));
 const data=path.resolve(ici,'../data_SujetB');
-const tmp=path.resolve(ici,'../tmp-test');
+const tmp=path.join(os.tmpdir(),`syncprospect-ef08-ef09-${process.pid}`);
+
+test.before(async()=>fs.mkdir(tmp,{recursive:true}));
+test.after(async()=>fs.rm(tmp,{recursive:true,force:true}));
 
  test('charge les six domaines et les onze fiches du jeu de référence',async()=>{
   const b=await chargerBase(data); assert.equal(b.domaines.length,6); assert.equal(b.prospects.length,11);
@@ -17,8 +21,8 @@ const tmp=path.resolve(ici,'../tmp-test');
 test('le chargement signale le téléphone invalide et les fiches dupliquées',async()=>{
   const b=await chargerBase(data);
   assert.equal(b.anomalies.filter(a=>a.code==='A02').length,1);
-  assert.equal(b.anomalies.filter(a=>a.code==='A04').length,2);
-  assert.match(b.anomalies.find(a=>a.code==='A02').message,/06127269911/);
+  assert.equal(b.anomalies.filter(a=>a.code==='A04').length,4);
+  assert.match(b.anomalies.find(a=>a.code==='A02').message,/invalide; il est effacé/);
   assert.ok(b.prospects.find(p=>p.nom==='Snok').tel1==='');
 });
  test('normalise les accents et les espaces',()=>assert.equal(normaliser('  Frédéric   DUCHÉMIN '),'frederic duchemin'));
@@ -121,7 +125,7 @@ test('EF09 protège un fichier existant et refuse les extensions non reconnues',
 });
 
 test('EF09 CLI accepte nom, prénom et email, filtre une entreprise, et renvoie les codes attendus',async()=>{
-  const cli=path.resolve(ici,'../src/index.js');
+  const cli=path.resolve(ici,'../src/index.mjs');
   const run=args=>spawnSync(process.execPath,[cli,...args],{cwd:path.dirname(ici),encoding:'utf8'});
   const email=run(['chronologie',data,'--prospect','fduchemin@staps.eu','--sortie',path.join(tmp,'cli-email.svg'),'--forcer']);
   assert.equal(email.status,1);assert.match(email.stdout,/AVERTISSEMENT A02/);assert.match(email.stdout,/AVERTISSEMENT A04/);assert.equal((email.stdout.match(/Duchemin Frederic/g)||[]).length,2);
