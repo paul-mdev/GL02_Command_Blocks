@@ -18,3 +18,10 @@ node src/caporalCli.js
 node src/caporalCli.js charger data_SujetB
 node src/caporalCli.js charger data_SujetB --strict
 ```
+
+## Charger un fichier vcf (EF01)
+```powershell
+node src/caporalCli.js charger data_SujetB
+node src/caporalCli.js charger data_SujetB --strict
+```
+node src\caporalCli.js charger-vcf .\contacts.vcf
