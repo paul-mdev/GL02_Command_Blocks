@@ -92,4 +92,12 @@ cli
 	})
 
 
-cli.run(process.argv.slice(2));
+const EF_COMMANDS = new Set(['coordination', 'vue-secteurs', 'chronologie']);
+if (EF_COMMANDS.has(process.argv[2])) {
+	import('./index.mjs').catch((error) => {
+		console.error(error.message);
+		process.exitCode = error.code || 3;
+	});
+} else {
+	cli.run(process.argv.slice(2));
+}

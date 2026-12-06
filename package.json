@@ -2,12 +2,13 @@
   "name": "syncprospect",
   "version": "1.0.0",
   "description": "Offer an interface for a recursive descent parser implemented in Javascript for reading and processing the Verbose POI Format (VPF). This format allows to describe any list of Point of Interest (POI) with an associated list of evaluation. The files are in text format and should respect the following grammar.",
-  "main": "caporalCli.js", 
+  "main": "caporalCli.js",
   "bin": {
     "syncprospect": "src/caporalCli.js"
   },
   "scripts": {
-    "test": "jasmine"
+    "test": "node --test test/*.test.mjs",
+    "start:ef": "node src/index.mjs"
   },
   "keywords": [],
   "author": "paul.maillard@utt.fr",
@@ -15,8 +16,8 @@
   "dependencies": {
     "@caporal/core": "^3.0.2",
     "colors": "^1.4.0",
-    "vega": "^5.17.0",
-    "vega-lite": "^4.17.0"
+    "vega": "^5.30.0",
+    "vega-lite": "^5.23.0"
   },
   "devDependencies": {
     "jasmine": "^3.6.3"
