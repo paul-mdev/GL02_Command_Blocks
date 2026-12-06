@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 
 // printf "%0*d" width num
 function leftFillNum(num, targetLength) {
@@ -18,49 +19,85 @@ const ajoutLigne = (annee, mois, jours, heure, minute, seconde, nomCommercial, f
 }
 
 const totauxCommercial = async() => {
-  let data = await readFile('BASE/journal_imports.txt', 'utf8', (err, data) => {});
+  let erreurs = [];
+  let reponse = undefined;
+  let data = await parseurJournal();
+  if (data.erreurs.includes('E01')) {
+    erreurs.push("E01");
+    return { reponse, erreurs };
+  }
+  data = data.listeEntrees;
   let totalDepot = 0;
   let totalAjoutes = 0;
   let totalFusionnes = 0;
   let totalRejetes = 0;
-  let dateDernierDepot = '';
-  data = data.split('\n');
+  let dateDernierDepot = "";
+  if (data.length > 0) {
+    dateDernierDepot = data[0].temps;
+  } 
   for (let i = 0; i < data.length; i++) {
-    let ligne = data[i];
-    if (ligne == '') { continue; }      // on ignore les lignes vides
-    let champs = ligne.split(';');
     totalDepot += 1;
-    totalAjoutes += parseInt(champs[4]);
-    totalFusionnes += parseInt(champs[5]);
-    totalRejetes += parseInt(champs[6]);
-    if (dateDernierDepot < champs[0] || dateDernierDepot == '') {
-      dateDernierDepot = champs[0];
-    }
+    totalAjoutes += data[i].nbAjoutes;
+    totalFusionnes += data[i].nbFusionnes;
+    totalRejetes += data[i].nbRejetes;
+    
   }
-  return { totalDepot, totalAjoutes, totalFusionnes, totalRejetes, dateDernierDepot };
+  return { reponse, erreurs };
 } 
 
-const parseurJournal = () => {
-  var data = "2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12\n2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12\n2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12\n";
-  var separator = /([\r\n;])/;
-  data = data.split(separator);
-  data = data.filter((val, idx) => !val.match(separator));      // on enlève les séparateurs 
-  // en construction
-  let erreurs = 0;
-  return data, erreurs;
+const parseurJournal = async () => {
+  let listeEntrees = [];
+  let erreurs = [];
+  if (!existsSync('BASE/journal_imports.txt')) {
+    erreurs.push("E01");
+    return { listeEntrees, erreurs };
+  }
+
+  let data = await readFile('BASE/journal_imports.txt', 'utf8');
+  var separator = /\r?\n/;
+  const lignes = data.split(separator);
+  let nbLigne = 0;
+  for (const ligne of lignes) {
+    nbLigne++;
+    const champs = ligne.split(';');
+    if (champs.length !== 7) {
+      erreurs.push("A07: Ligne " + nbLigne );
+      continue;
+    }
+    let temps = champs[0];
+    const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
+    if (!regex.test(temps)) {
+      erreurs.push("A07: Ligne " + nbLigne );
+      continue;
+    }
+    let nomCommercial = champs[1];
+    let fichier = champs[2]
+    let nbCandidats = parseInt(champs[3]);
+    let nbAjoutes = parseInt(champs[4]);
+    let nbFusionnes = parseInt(champs[5]);
+    let nbRejetes = parseInt(champs[6]);
+    if (nomCommercial === "" || fichier === "" || isNaN(nbCandidats) || isNaN(nbAjoutes) || isNaN(nbFusionnes) || isNaN(nbRejetes)) {
+      erreurs.push("A07: Ligne " + nbLigne );
+      continue;
+    }
+    else if (nbCandidats !== nbAjoutes + nbFusionnes + nbRejetes) {
+      erreurs.push("A07: Ligne " + nbLigne );
+      continue;
+    }
+    // on doit faire la vérification qu'on a 7 valeurs si elles sont incorrectes. On s'adresse avec un index. Premiere valeur avec l'index 0 sera le temps. On regarde si le temps est valide.
+    listeEntrees.push({ temps, nomCommercial, fichier, nbCandidats, nbAjoutes, nbFusionnes, nbRejetes }); 
+  }
+  listeEntrees.sort((a, b) => new Date(b.temps) - new Date(a.temps));     
+  return  { listeEntrees, erreurs };
 }
-
-console.log(parseurJournal());
-
-if (false) {      //commande de test
+   
+  /* let test = await parseurJournal();
+  console.log(JSON.stringify(test, null, 2)); 
   console.log(ajoutLigne('2024', '06', '10', '14', 30, 0, 'Durand', 'contacts_durand.vcf', 48, 31, 12, 5));
   let n = 1; 
-  console.log(leftFillNum(n, 2));
-}
+  console.log(leftFillNum(n, 2)); 
+  console.log(JSON.stringify(await totauxCommercial(), null, 2));*/
 
-const gestionDesErreurs = (erreurs) => {}
 
-console.log(await totauxCommercial());
-
-//export { ajoutLigne };
+export { ajoutLigne, totauxCommercial, parseurJournal };
 
