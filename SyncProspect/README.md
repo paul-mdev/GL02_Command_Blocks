@@ -21,14 +21,14 @@ Pour produire un SVG : remplacer `vue.html` par `vue.svg`.
 ## EF09 — Chronologie des contacts
 
 ```bash
-node src/index.js chronologie data_SujetB --prospect "Exemple Dana" --sortie chrono.html
+node src/index.js chronologie data_SujetB --prospect "Duchemin Frederic" --sortie chrono.html
 ```
 
 Autres exemples :
 
 ```bash
-node src/index.js chronologie data_SujetB --entreprise "Entreprise Exemple B" --sortie entreprise-exemple.svg
-node src/index.js chronologie data_SujetB --prospect "Exemple Benoit" --prospect "Exemple Grace" --depuis 01/01/2023 --sortie contacts.html
+node src/index.js chronologie data_SujetB --entreprise "Sodexim" --sortie sodexim.svg
+node src/index.js chronologie data_SujetB --prospect "Smith Dan" --prospect "Parc Marie" --depuis 01/01/2023 --sortie contacts.html
 ```
 
 ## Tests
