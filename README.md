@@ -1,57 +1,67 @@
-### Projet GL02 A26, sujet B
+# Projet GL02 A26 — Sujet B
 
-Développeurs : Équipe Command Blocks
-Clients : Équipe CR7
+Développeurs : Équipe Command Blocks  
+Client : Équipe CR7
 
 ## Lancer une commande
 
 ```powershell
 npm exec -- syncprospect
 ```
-ou
+
+Ou directement :
+
 ```powershell
 node src/caporalCli.js
 ```
 
 ## Charger une base BP (EF01)
+
 ```powershell
-node src/caporalCli.js charger data_SujetB
-node src/caporalCli.js charger data_SujetB --strict
+node src/caporalCli.js charger .\data_SujetB
+node src/caporalCli.js charger .\data_SujetB --strict
 ```
 
-## Charger un fichier vcf (EF02)
+## Charger un fichier VCF (EF02)
+
 ```powershell
-node src/caporalCli.js charger data_SujetB
-node src/caporalCli.js charger data_SujetB --strict
+node src/caporalCli.js charger-vcf .\contacts.vcf
 ```
-node src\caporalCli.js charger-vcf .\contacts.vcf
+
+## Exporter une base BP (EF05)
+
+```powershell
+node src/caporalCli.js exporter-bp .\base-bp --sortie .\prospects.bp
+node src/caporalCli.js exporter-bp .\base-bp --sortie .\prospects.bp --domaine "Nom du domaine" --forcer
+```
+
+`BASE` peut être un fichier BP ou un dossier. Le fichier de sortie ne doit pas déjà exister, sauf avec `--forcer`. L’export est relu par le parseur BP; s’il contient une anomalie, notamment A04 pour un doublon, il échoue avec E11.
+
 ## Vérifier les doublons
+
 ```powershell
-node src/caporalCli.js duplicates data_SujetB
+node src/caporalCli.js duplicates .\data_SujetB\BoissonsEtFontaineAEau\prosp_1.bp
+node src/caporalCli.js duplicates .\data_SujetB\BoissonsEtFontaineAEau\prosp_1.bp --show
 ```
-Donne les groupes de doublons: ceux d'une même personne, et ceux d'une même entreprise
-```powershell
--s ou --show
-```
-Pour afficher les prospects
+
 ## EF07 — Coordination des sollicitations
 
-```bash
-node src/caporalCli.js coordination data_SujetB
-node src/caporalCli.js coordination data_SujetB --fenetre 30
+```powershell
+node src/caporalCli.js coordination .\data_SujetB
+node src/caporalCli.js coordination .\data_SujetB --fenetre 30
 ```
 
 ## EF08 — Vue des secteurs
 
-```bash
-node src/caporalCli.js vue-secteurs data_SujetB --sortie secteurs.html --date-ref 03/11/2026
+```powershell
+node src/caporalCli.js vue-secteurs .\data_SujetB --sortie .\secteurs.html --date-ref 03/11/2026
 ```
 
 ## EF09 — Chronologie des contacts
 
-```bash
-node src/caporalCli.js chronologie data_SujetB --prospect "Nom Prénom" --sortie chronologie.html
-node src/caporalCli.js chronologie data_SujetB --entreprise "Entreprise" --sortie entreprise.svg
+```powershell
+node src/caporalCli.js chronologie .\data_SujetB --prospect "Nom Prénom" --sortie .\chronologie.html
+node src/caporalCli.js chronologie .\data_SujetB --entreprise "Entreprise" --sortie .\entreprise.svg
 ```
 
-Les sorties graphiques `.html` et `.svg` ne remplacent jamais un fichier existant sans l’option `--forcer`. Les fonctionnalités EF07–EF09 réutilisent le parseur BP commun de `src/parser` et ne modifient pas les fichiers de données.
+Les sorties graphiques `.html` et `.svg` ne remplacent jamais un fichier existant sans l’option `--forcer`. EF07–EF09 réutilisent le parseur BP commun et ne modifient pas les fichiers de données.

@@ -3,6 +3,7 @@ const fs = require('fs');
 const colors = require('colors');
 const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
+const BpExporter = require('./exporter/BpExporter.js');
 const {Duplicates, PreparateTable, describeProspect} = require('../checkduplicates.js');
 
 const vg = require('vega');
@@ -39,6 +40,29 @@ cli
 		});
 		logger.info(`Prospects lus : ${result.recordCount} | Valides : ${result.validCount} | Rejetés : ${result.rejectedCount}`);
 		process.exitCode = result.exitCode;
+	})
+	.command('exporter-bp', 'Exporter une base de prospects au format BP')
+	.argument('<base...>', 'Fichiers .bp et/ou dossiers à exporter')
+	.option('--sortie <file>', 'Fichier .bp de sortie', { required: true })
+	.option('--domaine <domain...>', 'Domaine à exporter (répétable)', { validator: cli.ARRAY, default: [] })
+	.option('--forcer', 'Remplacer le fichier de sortie s’il existe', { validator: cli.BOOLEAN, default: false })
+	.action(async ({args, options, logger}) => {
+		const analyzer = new BpParser();
+		const result = await analyzer.load(args.base);
+		result.anomalies.forEach((anomaly) => {
+			const location = anomaly.line ? `${anomaly.file}:${anomaly.line}` : anomaly.file;
+			logger.warn(`${location} [${anomaly.code}] ${anomaly.message}`);
+		});
+		try {
+			const exported = await new BpExporter().export(result.prospects, options.sortie, {
+				domains: options.domaine || [], force: options.forcer
+			});
+			logger.info(`Prospects exportés : ${exported.prospectCount} | Domaines : ${exported.domainCount}`);
+			process.exitCode = result.exitCode;
+		} catch (error) {
+			logger.error(`${error.code ? `[${error.code}] ` : ''}${error.message}`);
+			process.exitCode = error.code === 'A06' ? 1 : 2;
+		}
 	})
 
 	// readme

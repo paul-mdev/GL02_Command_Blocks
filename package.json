@@ -1,8 +1,8 @@
 {
   "name": "syncprospect",
   "version": "1.0.0",
-  "description": "Offer an interface for a recursive descent parser implemented in Javascript for reading and processing the Verbose POI Format (VPF). This format allows to describe any list of Point of Interest (POI) with an associated list of evaluation. The files are in text format and should respect the following grammar.",
-  "main": "caporalCli.js",
+  "description": "CLI de gestion, validation et analyse de bases de prospects au format BaseProspect.",
+  "main": "src/caporalCli.js",
   "bin": {
     "syncprospect": "src/caporalCli.js"
   },
