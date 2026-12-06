@@ -4,6 +4,7 @@ const colors = require('colors');
 const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
+const VcfExporter = require('./exporter/VcfExporter.js');
 const {Duplicates, PreparateTable, describeProspect} = require('../checkduplicates.js');
 
 const vg = require('vega');
@@ -55,6 +56,29 @@ cli
 		});
 		try {
 			const exported = await new BpExporter().export(result.prospects, options.sortie, {
+				domains: options.domaine || [], force: options.forcer
+			});
+			logger.info(`Prospects exportés : ${exported.prospectCount} | Domaines : ${exported.domainCount}`);
+			process.exitCode = result.exitCode;
+		} catch (error) {
+			logger.error(`${error.code ? `[${error.code}] ` : ''}${error.message}`);
+			process.exitCode = error.code === 'A06' ? 1 : 2;
+		}
+	})
+	.command('exporter-vcf', 'Exporter des prospects au format vCard')
+	.argument('<base...>', 'Fichiers .bp et/ou dossiers à exporter')
+	.option('--domaine <domain...>', 'Domaine à exporter (répétable)', { validator: cli.ARRAY, default: [] })
+	.option('--sortie <file>', 'Fichier .vcf de sortie', { required: true })
+	.option('--forcer', 'Remplacer le fichier de sortie s’il existe', { validator: cli.BOOLEAN, default: false })
+	.action(async ({args, options, logger}) => {
+		const analyzer = new BpParser();
+		const result = await analyzer.load(args.base);
+		result.anomalies.forEach((anomaly) => {
+			const location = anomaly.line ? `${anomaly.file}:${anomaly.line}` : anomaly.file;
+			logger.warn(`${location} [${anomaly.code}] ${anomaly.message}`);
+		});
+		try {
+			const exported = await new VcfExporter().export(result.prospects, options.sortie, {
 				domains: options.domaine || [], force: options.forcer
 			});
 			logger.info(`Prospects exportés : ${exported.prospectCount} | Domaines : ${exported.domainCount}`);

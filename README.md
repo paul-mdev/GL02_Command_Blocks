@@ -37,6 +37,15 @@ node src/caporalCli.js exporter-bp .\base-bp --sortie .\prospects.bp --domaine "
 
 `BASE` peut être un fichier BP ou un dossier. Le fichier de sortie ne doit pas déjà exister, sauf avec `--forcer`. L’export est relu par le parseur BP; s’il contient une anomalie, notamment A04 pour un doublon, il échoue avec E11.
 
+## Exporter des prospects au format VCF (EF06)
+
+```powershell
+node src/caporalCli.js exporter-vcf .\data_SujetB --domaine "Portiques de sécurité" --sortie .\contacts.vcf
+node src/caporalCli.js exporter-vcf .\data_SujetB --domaine "Portiques de sécurité" --domaine "Comptabilité et gestion" --sortie .\contacts.vcf --forcer
+```
+
+Au moins un domaine est requis. Les prospects équivalents des domaines sélectionnés sont réunis dans une carte, avec les coordonnées les plus récentes, l’historique combiné et toutes les catégories concernées. Le fichier existant est conservé sans `--forcer`.
+
 ## Vérifier les doublons
 
 ```powershell

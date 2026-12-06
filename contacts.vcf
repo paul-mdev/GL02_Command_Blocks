@@ -1,7 +1,26 @@
-﻿BEGIN:VCARD
+BEGIN:VCARD
 VERSION:4.0
-FN:Jean Dupont
-N:Dupont;Jean;;;
-EMAIL:jean@example.com
-TEL:0102030405
+FN:Marie Parc
+N:Parc;Marie;;;
+ORG:OpenClose
+TITLE:Responsable export
+EMAIL;TYPE=work:marie.parc@direct.com.uk
+TEL;VALUE=uri;TYPE=work;PREF=1:tel:+33998099877
+TEL;VALUE=uri;TYPE=work;PREF=2:tel:+33612000033
+NOTE:08/09/23 - Prise de contact septembre 2023\, non intéressé.\; 01/09/
+ 24 - Prise de contact septembre 2024\, non intéressé.\; 10/09/25 - Prise
+  de contact septembre 2025\, non intéressé.
+CATEGORIES:Portiques de sécurité
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Frederic Duchemin
+N:Duchemin;Frederic;;;
+ORG:Staps
+TITLE:Responsable
+EMAIL;TYPE=work:fduchemin@staps.eu
+TEL;VALUE=uri;TYPE=work;PREF=1:tel:+33977551712
+TEL;VALUE=uri;TYPE=work;PREF=2:tel:+33648751326
+NOTE:12/09/24 - Prise de contact septembre 2024\, non intéressé.
+CATEGORIES:Portiques de sécurité
 END:VCARD
