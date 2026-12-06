@@ -19,6 +19,12 @@ node src/caporalCli.js charger data_SujetB
 node src/caporalCli.js charger data_SujetB --strict
 ```
 
+## Charger un fichier vcf (EF02)
+```powershell
+node src/caporalCli.js charger data_SujetB
+node src/caporalCli.js charger data_SujetB --strict
+```
+node src\caporalCli.js charger-vcf .\contacts.vcf
 ## Vérifier les doublons
 ```powershell
 node src/caporalCli.js duplicates data_SujetB
