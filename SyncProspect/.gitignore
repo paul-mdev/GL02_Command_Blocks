@@ -1,8 +1,0 @@
-.DS_Store
-node_modules/
-tmp-test/
-_audit_backup_*/
-chronologie*.html
-chronologie*.svg
-vue-secteurs.html
-vue-secteurs.svg

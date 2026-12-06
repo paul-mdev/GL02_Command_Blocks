@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import vega from 'vega';
 import vegaLite from 'vega-lite';
-import { normaliser, parserDateFr, dedoublonner } from './chargerBase.js';
+import { normaliser, parserDateFr, dedoublonner } from './chargerBase.mjs';
 
 const ORDRE = ['< 6 mois', '6 à 12 mois', '1 à 2 ans', '> 2 ans', 'aucun contact daté'];
 const COULEURS = ['#14532d', '#16a34a', '#eab308', '#f97316', '#9ca3af'];
