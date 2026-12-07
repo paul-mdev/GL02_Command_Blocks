@@ -19,33 +19,33 @@ const ajoutLigne = (annee, mois, jours, heure, minute, seconde, nomCommercial, f
 }
 
 const totauxCommercial = async () => {
-    const { listeEntrees, erreurs } = await parseurJournal();
-    const parCommercial = new Map();
+  const { listeEntrees, erreurs } = await parseurJournal();
+  const parCommercial = new Map();
 
-    for (const entree of listeEntrees) {
-        const { nomCommercial, temps } = entree;
+  for (const entree of listeEntrees) {
+  const { nomCommercial, temps } = entree;
 
-        if (!parCommercial.has(nomCommercial)) {
-            parCommercial.set(nomCommercial, {
-                commercial: nomCommercial,
-                totalDepot: 0,
-                totalCandidats: 0,
-                totalAjoutes: 0,
-                totalFusionnes: 0,
-                totalRejetes: 0,
-                dateDernierDepot: temps
-            });
-        }
+  if (!parCommercial.has(nomCommercial)) {
+  parCommercial.set(nomCommercial, {
+  commercial: nomCommercial,
+  totalDepot: 0,
+  totalCandidats: 0,
+  totalAjoutes: 0,
+  totalFusionnes: 0,
+  totalRejetes: 0,
+  dateDernierDepot: temps
+  });
+  }
 
-        const totaux = parCommercial.get(nomCommercial);
-        totaux.totalDepot += 1;
-        totaux.totalCandidats += entree.nbCandidats;
-        totaux.totalAjoutes += entree.nbAjoutes;
-        totaux.totalFusionnes += entree.nbFusionnes;
-        totaux.totalRejetes += entree.nbRejetes;
-    }
+  const totaux = parCommercial.get(nomCommercial);
+  totaux.totalDepot += 1;
+  totaux.totalCandidats += entree.nbCandidats;
+  totaux.totalAjoutes += entree.nbAjoutes;
+  totaux.totalFusionnes += entree.nbFusionnes;
+  totaux.totalRejetes += entree.nbRejetes;
+  }
 
-    return { reponse: [...parCommercial.values()], erreurs };
+  return { reponse: [...parCommercial.values()], erreurs };
 };
 
 const parseurJournal = async () => {
