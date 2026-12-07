@@ -18,32 +18,35 @@ const ajoutLigne = (annee, mois, jours, heure, minute, seconde, nomCommercial, f
   return nouvelleLigne;
 }
 
-const totauxCommercial = async() => {
-  let erreurs = [];
-  let reponse = undefined;
-  let data = await parseurJournal();
-  if (data.erreurs.includes('E01')) {
-    erreurs.push("E01");
-    return { reponse, erreurs };
-  }
-  data = data.listeEntrees;
-  let totalDepot = 0;
-  let totalAjoutes = 0;
-  let totalFusionnes = 0;
-  let totalRejetes = 0;
-  let dateDernierDepot = "";
-  if (data.length > 0) {
-    dateDernierDepot = data[0].temps;
-  } 
-  for (let i = 0; i < data.length; i++) {
-    totalDepot += 1;
-    totalAjoutes += data[i].nbAjoutes;
-    totalFusionnes += data[i].nbFusionnes;
-    totalRejetes += data[i].nbRejetes;
-    
-  }
-  return { reponse, erreurs };
-} 
+const totauxCommercial = async () => {
+    const { listeEntrees, erreurs } = await parseurJournal();
+    const parCommercial = new Map();
+
+    for (const entree of listeEntrees) {
+        const { nomCommercial, temps } = entree;
+
+        if (!parCommercial.has(nomCommercial)) {
+            parCommercial.set(nomCommercial, {
+                commercial: nomCommercial,
+                totalDepot: 0,
+                totalCandidats: 0,
+                totalAjoutes: 0,
+                totalFusionnes: 0,
+                totalRejetes: 0,
+                dateDernierDepot: temps
+            });
+        }
+
+        const totaux = parCommercial.get(nomCommercial);
+        totaux.totalDepot += 1;
+        totaux.totalCandidats += entree.nbCandidats;
+        totaux.totalAjoutes += entree.nbAjoutes;
+        totaux.totalFusionnes += entree.nbFusionnes;
+        totaux.totalRejetes += entree.nbRejetes;
+    }
+
+    return { reponse: [...parCommercial.values()], erreurs };
+};
 
 const parseurJournal = async () => {
   let listeEntrees = [];
@@ -59,6 +62,7 @@ const parseurJournal = async () => {
   let nbLigne = 0;
   for (const ligne of lignes) {
     nbLigne++;
+    if (ligne.trim() === "") continue;
     const champs = ligne.split(';');
     if (champs.length !== 7) {
       erreurs.push("A07: Ligne " + nbLigne );

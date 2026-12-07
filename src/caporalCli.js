@@ -5,7 +5,7 @@ const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
 const VcfExporter = require('./exporter/VcfExporter.js');
-const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates} = require('../checkduplicates.js');
+const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates} = require('./checkduplicates.js');
 const vg = require('vega');
 const vegalite = require('vega-lite');
 
@@ -86,6 +86,29 @@ cli
 			logger.error(`${error.code ? `[${error.code}] ` : ''}${error.message}`);
 			process.exitCode = error.code === 'A06' ? 1 : 2;
 		}
+	})
+
+	.command('journal-imports', 'Afficher le bilan des imports par commercial')
+	.action(async ({ logger }) => {
+    const { totauxCommercial } = await import('./parser/formatJournal.mjs');
+    const { reponse, erreurs } = await totauxCommercial();
+
+    if (erreurs.includes('E01')) {
+        logger.error('E01 — Fichier BASE/journal_imports.txt introuvable.');
+        process.exitCode = 1;
+        return;
+    }
+
+    for (const erreur of erreurs) {
+        logger.warn(erreur);
+    }
+
+    if (reponse.length === 0) {
+        logger.info('Aucun import valide dans le journal.');
+        return;
+    }
+
+    console.table(reponse);
 	})
 
 	// readme

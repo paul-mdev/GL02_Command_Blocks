@@ -87,3 +87,29 @@ node src/caporalCli.js chronologie .\data_SujetB --entreprise "Entreprise" --sor
 ```
 
 Les sorties graphiques `.html` et `.svg` ne remplacent jamais un fichier existant sans l’option `--forcer`. EF07–EF09 réutilisent le parseur BP commun et ne modifient pas les fichiers de données.
+
+## EF10 — Journal des imports
+
+Depuis la racine du projet, affichez le bilan des imports par commercial.
+
+```powershell
+node src/caporalCli.js journal-imports
+```
+
+La commande lit `BASE/journal_imports.txt` et affiche, pour chaque commercial,
+le nombre de dépôts, le total des candidats, les nombres de contacts ajoutés,
+fusionnés et rejetés, ainsi que la date du dernier dépôt.
+
+Chaque dépôt occupe une ligne de sept champs séparés par des points-virgules.
+
+```text
+AAAA-MM-JJTHH:mm:ss;commercial;fichier;nbCandidats;nbAjoutes;nbFusionnes;nbRejetes
+2024-06-10T14:30:00;Durand;contacts_durand.vcf;91;48;31;12
+```
+
+Le nombre de candidats doit être égal à la somme des contacts ajoutés,
+fusionnés et rejetés. Les lignes vides sont ignorées. Les lignes invalides
+sont écartées du calcul et signalées par `A07` avec leur numéro de ligne.
+Si le journal est introuvable, la commande signale `E01`.
+
+"Filtre facultatif écrit trop vaguement pour être implementé"
