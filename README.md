@@ -70,6 +70,7 @@ Pour conserver automatiquement le prospect le plus à jour
 ```
 Pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers
 
+En dehors du mode automatique, le programme affiche les fiches et demande en console de faire un choix. Cette fonction entre en contradiction avec ENF02 mais le choix a été fait de respecter EF04 dans ce cas.
 
 ## EF07 — Coordination des sollicitations
 
