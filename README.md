@@ -46,12 +46,30 @@ node src/caporalCli.js exporter-vcf .\data_SujetB --domaine "Portiques de sécur
 
 Au moins un domaine est requis. Les prospects équivalents des domaines sélectionnés sont réunis dans une carte, avec les coordonnées les plus récentes, l’historique combiné et toutes les catégories concernées. Le fichier existant est conservé sans `--forcer`.
 
-## Vérifier les doublons
-
+## EF03 - Vérifier les doublons
 ```powershell
-node src/caporalCli.js duplicates .\data_SujetB\BoissonsEtFontaineAEau\prosp_1.bp
-node src/caporalCli.js duplicates .\data_SujetB\BoissonsEtFontaineAEau\prosp_1.bp --show
+node src/caporalCli.js duplicates data_SujetB
 ```
+Donne les groupes de doublons: ceux d'une même personne, et ceux d'une même entreprise. Le prospect le plus à jour est donné selon les dates en remarques. Si aucun prospect n'est à jour (pas de dates) la valeur renvoyée est -1
+```powershell
+-s ou --show
+```
+Pour afficher les prospects
+
+## EF04 - Suppression des doublons
+```powershell
+-d ou --delete
+```
+Pour entrer dans le mode suppression des doublons
+```powershell
+--auto
+```
+Pour conserver automatiquement le prospect le plus à jour
+```powershell
+--simulation
+```
+Pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers
+
 
 ## EF07 — Coordination des sollicitations
 

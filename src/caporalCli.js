@@ -5,8 +5,7 @@ const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
 const VcfExporter = require('./exporter/VcfExporter.js');
-const {Duplicates, PreparateTable, describeProspect} = require('../checkduplicates.js');
-
+const {Duplicates, PreparateTable, describeProspect, ShowAllProspects} = require('../checkduplicates.js');
 const vg = require('vega');
 const vegalite = require('vega-lite');
 
@@ -107,6 +106,9 @@ cli
 	.command('duplicates', 'Chercher les doublons dans un fichier')
 	.argument('<file>', 'Le fichier .bp à analyser')
 	.option('-s, --show', 'Afficher les détails des doublons trouvés', { validator : cli.BOOLEAN, default: false })
+	.option('-d, --delete', 'Supprimer les doublons trouvés', { validator : cli.BOOLEAN, default: false })
+	.option('--auto', 'Supprimer automatiquement les doublons trouvés', { validator : cli.BOOLEAN, default: false })
+	.option('--simulation', 'Ne pas supprimer les doublons trouvés, mais afficher ce qui serait supprimé', { validator : cli.BOOLEAN, default: false })
 	.action(({args, options, logger}) => {
 		fs.readFile(args.file, 'utf8', async function (err,data) {
 			if (err) {
@@ -115,24 +117,15 @@ cli
 			const records = await PreparateTable(args.file);
 			let duplicates = Duplicates(records);
 
-			if(duplicates.length === 0){
+			if(duplicates.SamePerson.length === 0 && duplicates.SameCompany.length === 0){
 				logger.info("Pas de doublons trouvés".green);
 			}else{
 				logger.info("Doublons trouvés à ces positions: ");
-				const categories = Object.entries(duplicates);   // [["samePerson", [[1, 3], [2, 4]]], ["sameCompany", [[...]]]]
-
-				for (const [key, groups] of categories) {
-					if (groups.length === 0) continue;            // rien dans cette catégorie : on passe
-
-					logger.info('---------' + key + ":"+ '---------');
-					groups.forEach((group, i) => {
-						logger.info("  Groupe de doublons " + (i + 1) + ": " + group.join(", "));
-
-						if (options.show) {                       // option --show
-							group.forEach((index) => logger.info("    [" + index + "] " + describeProspect(records[index])));
-						}
-					});
-				}
+				let categories = Object.entries(duplicates);   // [["samePerson", [[1, 3], [2, 4]]], ["sameCompany", [[...]]]]
+				let a_jour = categories.pop();   // ["AJour", {person: [1, 4], company: [2]}]
+				a_jour = a_jour[1];  // {person: [1, 4], company: [2]}
+				
+				ShowAllProspects(categories, a_jour, records, options, logger);
 			}
 		});
 
