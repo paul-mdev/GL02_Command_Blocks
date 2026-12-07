@@ -87,3 +87,62 @@ node src/caporalCli.js chronologie .\data_SujetB --entreprise "Entreprise" --sor
 ```
 
 Les sorties graphiques `.html` et `.svg` ne remplacent jamais un fichier existant sans l’option `--forcer`. EF07–EF09 réutilisent le parseur BP commun et ne modifient pas les fichiers de données.
+
+
+
+## Tests
+
+### 1. Installer les dépendances
+
+```powershell
+npm install
+```
+
+### 2. Lancer les tests automatisés
+
+```powershell
+npm test
+```
+
+### 3. Afficher l'aide des commandes
+
+```powershell
+node src/index.js --help
+```
+
+### 4. Tester EF08 – Vue par secteurs
+
+Générer une visualisation HTML :
+
+```powershell
+node src/index.js vue-secteurs data_SujetB --sortie vue-secteurs.html
+```
+
+Générer une visualisation SVG :
+
+```powershell
+node src/index.js vue-secteurs data_SujetB --sortie vue-secteurs.svg
+```
+
+### 5. Tester EF09 – Chronologie des contacts
+
+Générer la chronologie d'un prospect :
+
+```powershell
+node src/index.js chronologie data_SujetB --prospect "Frederic Duchemin" --sortie chronologie.html
+```
+
+Filtrer les contacts par période :
+
+```powershell
+node src/index.js chronologie data_SujetB --prospect "Frederic Duchemin" --depuis 13/09/2024 --jusqua 30/09/2024 --sortie chronologie.html
+```
+
+Générer une version SVG :
+
+```powershell
+node src/index.js chronologie data_SujetB --prospect "Frederic Duchemin" --sortie chronologie.svg
+```
+
+**Remarque :** ajouter `--forcer` à une commande pour remplacer un fichier de sortie qui existe déjà.
+
