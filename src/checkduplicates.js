@@ -1,7 +1,9 @@
 const fs = require('fs'); // Import des fonctions de node avec fs
-const BpParser = require('./src/parser/BpParser.js');        // On récupère le BpParser
+
+const path = require('path');
+const BpParser = require('./parser/BpParser.js');        // On récupère le BpParser
 const readline = require('node:readline/promises');
-const BpExporter = require('./src/exporter/BpExporter.js');   // le même fichier que dans caporalCli.js (là-bas : ./exporter/BpExporter.js)
+const BpExporter = require('./exporter/BpExporter.js');   // le même fichier que dans caporalCli.js (là-bas : ./exporter/BpExporter.js)
 
 const DATE_REGEX = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})/; 
 
@@ -217,10 +219,12 @@ async function DeleteDuplicates(table, duplicates, options, logger, file) {
     }
 
     // 3) Sinon : sauvegarde d'abord, écriture ensuite
-    fs.copyFileSync(file, file + "." + Date.now() + ".bak");     // sauvegarde AVANT de modifier quoi que ce soit
+    const nomFichier = path.basename(file);
+    const fichierDestination = path.join('../backups', `${nomFichier}.${Date.now()}.bak`);
+    fs.copyFileSync(file, fichierDestination);
     const kept_prospects = table.filter((prospect, index) => !to_remove.includes(index));
     await new BpExporter().export(kept_prospects, file, { domains: [], force: true });
-    logger.info(to_remove.length + " fiche(s) supprimée(s). Sauvegarde créée à côté de " + file);
+    logger.info(to_remove.length + " fiche(s) supprimée(s). Sauvegarde créée dans le dossier backups");
 }
 
 function describeProspect(p) {
