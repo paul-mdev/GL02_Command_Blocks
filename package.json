@@ -13,6 +13,7 @@
   "keywords": [],
   "author": "paul.maillard@utt.fr",
   "license": "MIT/BSD",
+  
   "dependencies": {
     "@caporal/core": "^3.0.2",
     "colors": "^1.4.0",

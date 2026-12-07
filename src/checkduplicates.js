@@ -1,7 +1,7 @@
 const fs = require('fs'); // Import des fonctions de node avec fs
-const BpParser = require('./src/parser/BpParser.js');        // On récupère le BpParser
+const BpParser = require('./parser/BpParser.js');        // On récupère le BpParser
 const readline = require('node:readline/promises');
-const BpExporter = require('./src/exporter/BpExporter.js');   // le même fichier que dans caporalCli.js (là-bas : ./exporter/BpExporter.js)
+const BpExporter = require('./exporter/BpExporter.js');   // le même fichier que dans caporalCli.js (là-bas : ./exporter/BpExporter.js)
 
 const DATE_REGEX = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})/; 
 
