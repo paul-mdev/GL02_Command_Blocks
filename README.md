@@ -48,29 +48,25 @@ Au moins un domaine est requis. Les prospects équivalents des domaines sélecti
 
 ## EF03 - Vérifier les doublons
 ```powershell
-node src/caporalCli.js duplicates data_SujetB
+node src/caporalCli.js duplicates <fichier>
 ```
 Donne les groupes de doublons: ceux d'une même personne, et ceux d'une même entreprise. Le prospect le plus à jour est donné selon les dates en remarques. Si aucun prospect n'est à jour (pas de dates) la valeur renvoyée est -1
-```powershell
--s ou --show
-```
-Pour afficher les prospects
+`-s` ou `--show` pour afficher les prospects
 
 ## EF04 - Suppression des doublons
+On utilise aussi la fonction duplicates:
 ```powershell
--d ou --delete
+node src/caporalCli.js duplicates <fichier>
 ```
-Pour entrer dans le mode suppression des doublons
-```powershell
---auto
-```
-Pour conserver automatiquement le prospect le plus à jour
-```powershell
---simulation
-```
-Pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers
+# Pour entrer dans le mode suppression des doublons:
+Ajouter l'option `-d`ou `--delete`.
+L'option `--auto`sert à effectuer la suppression automatiquement selon le prospect le plus à jour
+Pour entrer en mode simulation ajouter l'option `--simulation`, pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers
 
 En dehors du mode automatique, le programme affiche les fiches et demande en console de faire un choix. Cette fonction entre en contradiction avec ENF02 mais le choix a été fait de respecter EF04 dans ce cas.
+
+Exemple d'option:
+`-d --auto --simulation` pour simuler une suppression automatique
 
 ## EF07 — Coordination des sollicitations
 

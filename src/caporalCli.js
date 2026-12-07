@@ -5,7 +5,7 @@ const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
 const VcfExporter = require('./exporter/VcfExporter.js');
-const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicatesPerson, DeleteDuplicatesCompany} = require('../checkduplicates.js');
+const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates} = require('../checkduplicates.js');
 const vg = require('vega');
 const vegalite = require('vega-lite');
 
@@ -129,9 +129,7 @@ cli
 
 				// Option delete ou simulation, on supprime les doublons trouvés
 				if (options.delete || options.simulation) {
-         			await DeleteDuplicatesPerson(records, duplicates, options, logger, args.file);
-					console.log("----------");
-					await DeleteDuplicatesCompany(records, duplicates, options, logger, args.file);
+         			await DeleteDuplicates(records, duplicates, options, logger, args.file);
       			}
 			}
 		});

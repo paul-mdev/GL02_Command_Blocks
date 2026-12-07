@@ -10,7 +10,7 @@ function splitRemark(remark) {                      // Découpe une remarque sel
 }
 
 function dateKey(entry) {                           // Transforme la date d'une entrée en nombre triable (20230412 pour le 12/04/23)
-  const m = entry.match(DATE_REGEX);
+  const m = entry.trim().match(DATE_REGEX);
   if (!m) return null;                              // entrée sans date
   const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
   return year * 10000 + Number(m[2]) * 100 + Number(m[1]);
@@ -59,11 +59,7 @@ function organize_person_duplicates(dup_id, table){         // On veut ranger la
                 index = index + 1;
             }
         }
-        while(duplicates[duplicates.length-1].length === 0){
-            duplicates.pop();
-        }
-
-        return duplicates;
+        return duplicates.filter((group) => group.length > 0);
 }
 
 function organize_company_duplicates(dup_id,table){        // On veut ranger la liste duplicates_id pour avoir des sous-listes de même prospects
@@ -85,10 +81,7 @@ function organize_company_duplicates(dup_id,table){        // On veut ranger la 
                 index = index + 1;
             }
         }
-        while(duplicates[duplicates.length-1].length === 0){
-            duplicates.pop();
-        }
-        return duplicates;
+        return duplicates.filter((group) => group.length > 0);
 }
 
 function check_a_jour(table, dup_person, dup_company){         // Donne quels prospects sont les plus à jour pour chaque groupe de doublons
@@ -187,7 +180,7 @@ function Duplicates(table){
     }
 }
 
-async function DeleteDuplicatesPerson(table, duplicates, options, logger, file) {
+async function DeleteDuplicates(table, duplicates, options, logger, file) {
     let to_remove = [];                                          // positions des fiches à supprimer
     let to_keep = [];                                            // positions des fiches conservées
 
@@ -230,49 +223,6 @@ async function DeleteDuplicatesPerson(table, duplicates, options, logger, file) 
     logger.info(to_remove.length + " fiche(s) supprimée(s). Sauvegarde créée à côté de " + file);
 }
 
-async function DeleteDuplicatesCompany(table, duplicates, options, logger, file){
-    let to_remove = [];                                          // positions des fiches à supprimer
-    let to_keep = [];                                            // positions des fiches conservées
-
-    // 1) Pour chaque groupe de même entreprise : quelle fiche garder ?
-    for (let i = 0; i < duplicates.SameCompany.length; i++) {
-        const group = duplicates.SameCompany[i];
-        let keep = duplicates.AJour.company[i];                  // proposition par défaut : la fiche à jour
-
-        if (options.auto && new Set(group.map((index) => table[index].company)).size > 1) {
-            logger.info("Groupe " + (i + 1) + " ignoré : entreprises différentes (homonymes possibles).");
-            continue;                                            // en auto, personne pour trancher : on ne touche à rien
-        }
-        if (!options.auto) {                                     // INTERRUPTEUR 1 : sans --auto, on demande
-            keep = await AskWhichToKeep(group, keep, table, logger);
-        }
-
-        table[keep].remark = MergeRemarks(table, group);         // l'historique des remarques est gardé dans la fiche conservée
-        to_keep.push(keep);
-        group.forEach((index) => { if (index !== keep) to_remove.push(index); });
-    }
-
-    if (to_remove.length === 0) {
-        logger.info("Rien à supprimer.");
-        return;
-    }
-
-    // 2) INTERRUPTEUR 2 : avec --simulation, on montre ce qui changerait et on n'écrit RIEN
-    if (options.simulation) {
-        logger.info("SIMULATION : " + to_remove.length + " fiche(s) seraient supprimées :");
-        to_remove.forEach((index) => logger.info("    [" + index + "] " + describeProspect(table[index])));
-        logger.info("Fiches conservées (remarques fusionnées) :");
-        to_keep.forEach((index) => logger.info("    [" + index + "] " + describeProspect(table[index])));
-        return;
-    }
-
-    // 3) Sinon : sauvegarde d'abord, écriture ensuite
-    fs.copyFileSync(file, file + "." + Date.now() + ".bak");     // sauvegarde AVANT de modifier quoi que ce soit
-    const kept_prospects = table.filter((prospect, index) => !to_remove.includes(index));
-    await new BpExporter().export(kept_prospects, file, { domains: [], force: true });
-    logger.info(to_remove.length + " fiche(s) supprimée(s). Sauvegarde créée à côté de " + file);
-}
-
 function describeProspect(p) {
     return p.firstName + ' ' + p.name + ' | ' + p.company + ' | ' + p.role + ' | ' + p.email
         + ' | ' + p.phone1 + (p.phone2 ? ' / ' + p.phone2 : '')
@@ -280,17 +230,11 @@ function describeProspect(p) {
 }
 
 function ShowAJour(a_jour, table, logger, i, key, options) {
-    if (key === "SamePerson") {
-        logger.info("Prospect le plus à jour: " + a_jour.person[i]);
-        if (options.show) {
-            a_jour.person.forEach((index) => logger.info("    [" + index + "] " + describeProspect(table[index])));
-        }
-    }
-    if (key === "SameCompany") {
-        logger.info("Prospect le plus à jour: " + a_jour.company[i]);
-        if (options.show) {
-            a_jour.company.forEach((index) => logger.info("    [" + index + "] " + describeProspect(table[index])));
-        }
+    const type = (key === "SamePerson") ? "person" : "company";
+    const index = a_jour[type][i];
+    logger.info("Prospect le plus à jour: " + index);
+    if (options.show) {
+        logger.info("    [" + index + "] " + describeProspect(table[index]));
     }
 }
 
@@ -313,4 +257,4 @@ function ShowAllProspects(categories, a_jour, records, options, logger) {
     }
 }
 
-module.exports = {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicatesPerson, DeleteDuplicatesCompany};
+module.exports = {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates};
