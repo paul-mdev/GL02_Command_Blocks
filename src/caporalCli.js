@@ -88,6 +88,7 @@ cli
 		}
 	})
 
+	// fichier formatJournal.mjs
 	.command('journal-imports', 'Afficher le bilan des imports par commercial')
 	.action(async ({ logger }) => {
     const { totauxCommercial } = await import('./parser/formatJournal.mjs');
