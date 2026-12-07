@@ -1,16 +1,31 @@
-# Projet GL02 A26 — Sujet B
+# SyncProspect — Projet GL02 A26, sujet B
 
+SyncProspect est une interface en ligne de commande Node.js qui fait le lien entre les bases de prospects BaseProspect (`.bp`) et les contacts vCard (`.vcf`) de RegistreTPE. Elle permet de charger, valider, analyser et exporter ces données, ainsi que de coordonner et visualiser les sollicitations commerciales.
 Développeurs : Équipe Command Blocks  
 Client : Équipe CR7
 
-## Lancer une commande
+## Installation et aide
 
+À la racine du projet, installer les dépendances :
+
+```powershell
+npm i
+```
+
+Afficher l’aide générale et l’aide des commandes principales :
+
+```powershell
+node src/caporalCli.js --help
+node src/caporalCli.js help charger
+node src/caporalCli.js help exporter-bp
+```
+
+Lancement d'une commande :
 ```powershell
 npm exec -- syncprospect
 ```
 
 Ou directement :
-
 ```powershell
 node src/caporalCli.js
 ```
@@ -113,3 +128,61 @@ sont écartées du calcul et signalées par `A07` avec leur numéro de ligne.
 Si le journal est introuvable, la commande signale `E01`.
 
 "Filtre facultatif écrit trop vaguement pour être implementé"
+
+
+
+## Tests
+
+### 1. Installer les dépendances
+
+```powershell
+npm install
+```
+
+### 2. Lancer les tests automatisés
+
+```powershell
+npm test
+```
+
+### 3. Afficher l'aide des commandes
+
+```powershell
+node src/index.js --help
+```
+
+### 4. Tester EF08 – Vue par secteurs
+
+Générer une visualisation HTML :
+
+```powershell
+node src/index.js vue-secteurs data_SujetB --sortie vue-secteurs.html
+```
+
+Générer une visualisation SVG :
+
+```powershell
+node src/index.js vue-secteurs data_SujetB --sortie vue-secteurs.svg
+```
+
+### 5. Tester EF09 – Chronologie des contacts
+
+Générer la chronologie d'un prospect :
+
+```powershell
+node src/index.js chronologie data_SujetB --prospect "Frederic Duchemin" --sortie chronologie.html
+```
+
+Filtrer les contacts par période :
+
+```powershell
+node src/index.js chronologie data_SujetB --prospect "Frederic Duchemin" --depuis 13/09/2024 --jusqua 30/09/2024 --sortie chronologie.html
+```
+
+Générer une version SVG :
+
+```powershell
+node src/index.js chronologie data_SujetB --prospect "Frederic Duchemin" --sortie chronologie.svg
+```
+
+**Remarque :** ajouter `--forcer` à une commande pour remplacer un fichier de sortie qui existe déjà.
