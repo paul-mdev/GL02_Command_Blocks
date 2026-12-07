@@ -58,14 +58,12 @@ On utilise aussi la fonction duplicates:
 ```powershell
 node src/caporalCli.js duplicates <fichier>
 ```
-# Pour entrer dans le mode suppression des doublons:
-Ajouter l'option `-d`ou `--delete`.
-L'option `--auto`sert à effectuer la suppression automatiquement selon le prospect le plus à jour
-Pour entrer en mode simulation ajouter l'option `--simulation`, pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers
-
-En dehors du mode automatique, le programme affiche les fiches et demande en console de faire un choix. Cette fonction entre en contradiction avec ENF02 mais le choix a été fait de respecter EF04 dans ce cas.
-
-Exemple d'option:
+### Pour entrer dans le mode suppression des doublons:
+Ajouter l'option `-d`ou `--delete`.\
+L'option `--auto`sert à effectuer la suppression automatiquement selon le prospect le plus à jour\
+Pour entrer en mode simulation ajouter l'option `--simulation`, pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers\
+En dehors du mode automatique, le programme affiche les fiches et demande en console de faire un choix. Cette fonction entre en contradiction avec ENF02 mais le choix a été fait de respecter EF04 dans ce cas.\
+Exemple d'option:\
 `-d --auto --simulation` pour simuler une suppression automatique
 
 ## EF07 — Coordination des sollicitations
