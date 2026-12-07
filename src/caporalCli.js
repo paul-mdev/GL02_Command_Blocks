@@ -5,7 +5,7 @@ const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
 const VcfExporter = require('./exporter/VcfExporter.js');
-const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates} = require('../checkduplicates.js');
+const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates} = require('./checkduplicates.js');
 const vg = require('vega');
 const vegalite = require('vega-lite');
 
