@@ -48,8 +48,9 @@ function compareText(left, right) {
 	return String(left || '').toLocaleLowerCase('fr').localeCompare(String(right || '').toLocaleLowerCase('fr'), 'fr');
 }
 
-function format(prospects) {
+function format(prospects, emptyDomains = []) {
 	const groups = new Map();
+	for (const domain of emptyDomains) groups.set(domain, []);
 	for (const prospect of prospects) {
 		if (!prospect.domain) throw failure('E11', 'Un prospect ne possède pas de domaine.');
 		const group = groups.get(prospect.domain) || [];
@@ -86,7 +87,7 @@ async function exists(file) {
 }
 
 class BpExporter {
-	async export(prospects, output, { domains = [], force = false } = {}) {
+	async export(prospects, output, { domains = [], force = false, emptyDomains = [], allowWarnings = false } = {}) {
 		if (path.extname(output).toLowerCase() !== '.bp') {
 			throw new Error('Le fichier de sortie doit avoir l’extension .bp.');
 		}
@@ -96,15 +97,15 @@ class BpExporter {
 		if (unknown.length) throw failure('E09', `Domaine inconnu : ${unknown.join(', ')}.`);
 
 		const selected = prospects.filter(({ domain }) => !requested.length || requested.includes(domain));
-		if (!selected.length) throw failure('A06', 'Aucun prospect à exporter.');
+		if (!selected.length && !emptyDomains.length) throw failure('A06', 'Aucun prospect à exporter.');
 		if (!force && await exists(output)) throw failure('E12', `Le fichier existe déjà : ${output}`);
 
 		const directory = path.dirname(output);
 		const temporary = path.join(directory, `.${path.basename(output)}.${process.pid}.${randomBytes(6).toString('hex')}.tmp.bp`);
 		try {
-			await fs.writeFile(temporary, format(selected), { encoding: 'utf8', flag: 'wx' });
+			await fs.writeFile(temporary, format(selected, emptyDomains), { encoding: 'utf8', flag: 'wx' });
 			const validation = await new BpParser().load([temporary]);
-			if (validation.anomalies.length) {
+			if (validation.anomalies.some(anomaly => !allowWarnings || anomaly.severity !== 'warning')) {
 				throw failure('E11', 'Le fichier généré contient des anomalies et ne peut pas être exporté.');
 			}
 			if (force) await fs.rename(temporary, output);

@@ -30,6 +30,26 @@ function components(value) {
 	return result;
 }
 
+function splitList(value, separator) {
+	const result = [];
+	let current = '';
+	let escaped = false;
+	for (const character of value) {
+		if (escaped) {
+			current += `\\${character}`;
+			escaped = false;
+		} else if (character === '\\') {
+			escaped = true;
+		} else if (character === separator) {
+			result.push(current);
+			current = '';
+		} else current += character;
+	}
+	if (escaped) current += '\\';
+	result.push(current);
+	return result;
+}
+
 function property(line) {
 	const separator = line.indexOf(':');
 	if (separator < 0) return null;
@@ -46,7 +66,7 @@ function parseCard(lines, file, line, anomalies) {
 	for (const content of lines) {
 		const item = property(content);
 		if (!item) {
-			anomalies.push({ code: 'E03', message: 'Propriété vCard mal formée.', file, line });
+			anomalies.push({ code: 'E08', message: 'Propriété vCard mal formée.', file, line });
 			malformed = true;
 			continue;
 		}
@@ -59,7 +79,7 @@ function parseCard(lines, file, line, anomalies) {
 	const version = (values.get('VERSION') || [])[0];
 	if (!['3.0', '4.0'].includes(version) || !(values.get('FN') || []).length) {
 		anomalies.push({
-			code: 'E03', message: 'Carte vCard invalide : VERSION 3.0/4.0 et FN sont requis.', file, line
+			code: 'E08', message: 'Carte vCard invalide : VERSION 3.0/4.0 et FN sont requis.', file, line
 		});
 		return null;
 	}
@@ -68,6 +88,13 @@ function parseCard(lines, file, line, anomalies) {
 	const phones = (values.get('TEL') || []).map(decode);
 	const emails = (values.get('EMAIL') || []).map(decode);
 	const organization = components((values.get('ORG') || [])[0] || '')[0];
+	const note = (values.get('NOTE') || []).map(decode).join('; ');
+	const noteEntries = note.split(/;\s*/).map(entry => entry.trim()).filter(Boolean);
+	const categories = (values.get('CATEGORIES') || [])
+		.flatMap(value => splitList(value, ','))
+		.map(decode)
+		.map(value => value.trim())
+		.filter(Boolean);
 	const prospect = new Prospect(
 		decode(structuredName[0] || (values.get('FN') || [''])[0]),
 		decode(structuredName[1] || ''),
@@ -75,9 +102,11 @@ function parseCard(lines, file, line, anomalies) {
 		decode((values.get('TITLE') || [''])[0]),
 		emails[0] || '',
 		phones[0] || '',
-		decode((values.get('NOTE') || [''])[0]),
+		note,
 		phones[1] || ''
 	);
+	prospect.categories = categories;
+	prospect.noteEntries = noteEntries;
 	prospect.source = { file, line };
 	return prospect;
 }
@@ -154,7 +183,7 @@ class VcfParser {
 
 	anomaly(file, line) {
 		this.rejectedCount++;
-		this.anomalies.push({ code: 'E03', message: 'Structure vCard mal formée.', file, line });
+		this.anomalies.push({ code: 'E08', message: 'Structure vCard mal formée.', file, line });
 	}
 
 	result(strict) {

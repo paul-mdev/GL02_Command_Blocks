@@ -48,11 +48,16 @@ function today() {
 }
 
 class BpParser {
+	static isValidEmail(value) {
+		return validEmail(value);
+	}
+
 	constructor() {
 		this.parsedProspects = [];
 		this.anomalies = [];
 		this.files = [];
 		this.domains = new Set();
+		this.domainFiles = new Map();
 		this.recordCount = 0;
 		this.rejectedCount = 0;
 	}
@@ -66,6 +71,7 @@ class BpParser {
 		this.anomalies = [];
 		this.files = [];
 		this.domains = new Set();
+		this.domainFiles = new Map();
 		this.recordCount = 0;
 		this.rejectedCount = 0;
 
@@ -135,6 +141,9 @@ class BpParser {
 				if (domain) {
 					hasDomain = true;
 					this.domains.add(domain);
+					const files = this.domainFiles.get(domain) || [];
+					if (!files.includes(file)) files.push(file);
+					this.domainFiles.set(domain, files);
 				} else {
 					this.anomaly('E03', 'En-tête de domaine manquant ou mal formé.', file, number);
 				}

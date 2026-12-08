@@ -40,11 +40,20 @@ node src/caporalCli.js charger .\data_SujetB
 node src/caporalCli.js charger .\data_SujetB --strict
 ```
 
-## Charger un fichier VCF (EF02)
+## Importer un carnet vCard dans une base (EF02)
 
 ```powershell
-node src/caporalCli.js charger-vcf .\contacts.vcf
+node src/caporalCli.js importer .\contacts.vcf --base .\data_SujetB --commercial "NOM"
+node src/caporalCli.js importer .\contacts.vcf --base .\data_SujetB --commercial "NOM" --domaine "Portiques de sécurité" --auto
+node src/caporalCli.js importer .\contacts.vcf --base .\data_SujetB --commercial "NOM" --simulation
 ```
+
+Les domaines reconnus dans `CATEGORIES` sont utilisés en priorité. `--domaine`
+sert de domaine par défaut si aucune catégorie du contact ne correspond à la
+base. Sans `--auto`, chaque doublon demande quelle fiche conserver. Les
+remarques sont fusionnées; les fichiers modifiés sont sauvegardés avant leur
+réécriture et l’import est ajouté au journal de la base. `--simulation` affiche
+les ajouts, fusions et rejets sans modifier la base ni le journal.
 
 ## Exporter une base BP (EF05)
 
