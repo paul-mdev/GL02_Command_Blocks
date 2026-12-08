@@ -6,6 +6,9 @@ Client : Équipe CR7
 
 ## Installation et aide
 
+Installer Node.js version LTS 20 ou supérieure
+https://nodejs.org/en/download
+
 À la racine du projet, installer les dépendances :
 
 ```powershell
@@ -138,25 +141,19 @@ Si le journal est introuvable, la commande signale `E01`.
 
 ## Tests
 
-### 1. Installer les dépendances
-
-```powershell
-npm install
-```
-
-### 2. Lancer les tests automatisés
+### Lancer les tests automatisés
 
 ```powershell
 npm test
 ```
 
-### 3. Afficher l'aide des commandes
+### Afficher l'aide des commandes
 
 ```powershell
 node src/index.js --help
 ```
 
-### 4. Tester EF08 – Vue par secteurs
+### Tester EF08 – Vue par secteurs
 
 Générer une visualisation HTML :
 
@@ -170,7 +167,7 @@ Générer une visualisation SVG :
 node src/index.js vue-secteurs data_SujetB --sortie vue-secteurs.svg
 ```
 
-### 5. Tester EF09 – Chronologie des contacts
+### Tester EF09 – Chronologie des contacts
 
 Générer la chronologie d'un prospect :
 
