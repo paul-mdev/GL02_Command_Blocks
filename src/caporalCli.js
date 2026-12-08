@@ -5,7 +5,7 @@ const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
 const VcfExporter = require('./exporter/VcfExporter.js');
-const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates, GetDomain, GetAllFiles} = require('./checkduplicates.js');
+const {Duplicates, PreparateTable, ShowAllProspects, DeleteDuplicates, GetDomain, GetAllFiles} = require('./checkduplicates.js');
 const vg = require('vega');
 const vegalite = require('vega-lite');
 const path = require('path');
@@ -129,7 +129,7 @@ cli
 
 	// duplicates
 	.command('duplicates', 'Chercher les doublons dans un fichier')
-	.argument('<rep>', 'Le dossier contenant les fichiers .bp à analyser')
+	.argument('<target>', 'Le dossier contenant les fichiers .bp à analyser ou un fichier directement')
 	.option('-s, --show', 'Afficher les détails des doublons trouvés', { validator : cli.BOOLEAN, default: false })
 	.option('--domain <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
 	.action(async ({args, options, logger}) => {
@@ -169,7 +169,7 @@ cli
 	})
 
 	.command('resoudre', 'Résoudre les doublons dans un fichier')
-	.argument('<rep>', 'Le dossier contenant les fichiers .bp à analyser')
+	.argument('<target>', 'Le dossier contenant les fichiers .bp à analyser ou un fichier directement')
 	.option('--auto', 'Supprimer automatiquement les doublons trouvés', { validator : cli.BOOLEAN, default: false })
 	.option('--simulation', 'Ne pas supprimer les doublons trouvés, mais afficher ce qui serait supprimé', { validator : cli.BOOLEAN, default: false })
 	.option('--domain <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })

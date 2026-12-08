@@ -63,8 +63,9 @@ Au moins un domaine est requis. Les prospects équivalents des domaines sélecti
 
 ## EF03 - Vérifier les doublons
 ```powershell
-node src/caporalCli.js duplicates <fichier>
+node src/caporalCli.js duplicates <target>
 ```
+target pouvant être un dossier ou un fichier
 Avec `--domain`, on peut spécifier un ou plusieurs domaines sur le•s quel•s travailler. Exemple: `--domain 'domaine1','domaine2'`\
 Donne les groupes de doublons: ceux d'une même personne, et ceux d'une même entreprise. Le prospect le plus à jour est donné selon les dates en remarques. Si aucun prospect n'est à jour (pas de dates) la valeur renvoyée est -1
 `-s` ou `--show` pour afficher les prospects
@@ -72,10 +73,11 @@ Donne les groupes de doublons: ceux d'une même personne, et ceux d'une même en
 ## EF04 - Suppression des doublons
 On utilise aussi la fonction resoudre:
 ```powershell
-node src/caporalCli.js resoudre <fichier>
+node src/caporalCli.js resoudre <target>
 ```
+target pouvant être un dossier ou un fichier
 Avec `--domain`, on peut spécifier un ou plusieurs domaines sur le•s quel•s travailler. Exemple: `--domain 'domaine1','domaine2'`\
-On ne peut supprimer que les doublond de personnes et pas d'entreprises. L'information du doublon d'entreprise est quand même donnée par la fonction duplicates.\
+On ne peut supprimer que les doublons de personnes et pas d'entreprises. L'information du doublon d'entreprise est quand même donnée par la fonction duplicates.\
 L'option `--auto`sert à effectuer la suppression automatiquement selon le prospect le plus à jour\
 Pour entrer en mode simulation ajouter l'option `--simulation`, pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers\
 Dans l'impossibilité de faire un tableau avec le logger, le choix a été fait d'afficher les prospects en ligne quand on est pas en mode automatique.\

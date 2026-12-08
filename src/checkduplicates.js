@@ -165,6 +165,12 @@ function ShowAJour(a_jour, table, logger, i, key, options) {
     }
 }
 
+function describeProspect(p) {
+    return p.firstName + ' ' + p.name + ' | ' + p.company + ' | ' + p.role + ' | ' + p.email
+        + ' | ' + p.phone1 + (p.phone2 ? ' / ' + p.phone2 : '')
+        + '\n      Remarque : ' + (p.remark || '(aucune)');
+}
+
 /*---------------------------Code Export------------------------------------*/
 
 async function GetDomain(file){
@@ -177,14 +183,22 @@ async function GetDomain(file){
     return domaines[0];  // On retourne le premier domaine trouvé (il n'y en a qu'un normalement)
 }
 
-function GetAllFiles(args, extension) {
-    const entries = fs.readdirSync(args.rep, { withFileTypes: true });
-    const files_name = entries.filter((e) => e.isFile()).map((e) => e.name);
-    const paths = entries.filter((e) => e.isFile()).map((e) => path.join(args.rep, e.name));
-    const all = fs.readdirSync(args.rep, { recursive: true, withFileTypes: true })
-    .filter((e) => e.isFile())
-    .map((e) => path.join(e.parentPath, e.name));
-    return all.filter((f) => path.extname(f) === '.bp');
+function GetAllFiles(args) {
+    const target = args.file || args.dir;
+    const stats = fs.statSync(target);
+
+    if (stats.isFile()) {
+        return path.extname(target).toLowerCase() === '.bp' ? [target] : [];
+    }
+
+    if (stats.isDirectory()) {
+        const all = fs.readdirSync(target, { recursive: true, withFileTypes: true })
+            .filter((e) => e.isFile())
+            .map((e) => path.join(e.parentPath || target, e.name));
+        return all.filter((f) => path.extname(f).toLowerCase() === '.bp');
+    }
+
+    return [];
 }
 
 async function PreparateTable(file) {
@@ -257,12 +271,6 @@ async function DeleteDuplicates(table, duplicates, options, logger, file) {
     logger.info(to_remove.length + " fiche(s) supprimée(s). Sauvegarde créée dans le dossier backups");
 }
 
-function describeProspect(p) {
-    return p.firstName + ' ' + p.name + ' | ' + p.company + ' | ' + p.role + ' | ' + p.email
-        + ' | ' + p.phone1 + (p.phone2 ? ' / ' + p.phone2 : '')
-        + '\n      Remarque : ' + (p.remark || '(aucune)');
-}
-
 function ShowAllProspects(categories, a_jour, records, options, logger) {
     for (const [key, groups] of categories) {
         if (groups.length === 0) continue;            // rien dans cette catégorie : on passe
@@ -282,4 +290,4 @@ function ShowAllProspects(categories, a_jour, records, options, logger) {
     }
 }
 
-module.exports = {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates, GetDomain, GetAllFiles};
+module.exports = {Duplicates, PreparateTable, ShowAllProspects, DeleteDuplicates, GetDomain, GetAllFiles};
