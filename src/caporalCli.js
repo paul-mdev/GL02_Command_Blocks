@@ -5,9 +5,10 @@ const BpParser = require('./parser/BpParser.js');
 const VcfParser = require('./parser/VcfParser.js');
 const BpExporter = require('./exporter/BpExporter.js');
 const VcfExporter = require('./exporter/VcfExporter.js');
-const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates} = require('./checkduplicates.js');
+const {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates, GetDomain, GetAllFiles} = require('./checkduplicates.js');
 const vg = require('vega');
 const vegalite = require('vega-lite');
+const path = require('path');
 
 const cli = require("@caporal/core").default;
 
@@ -128,39 +129,75 @@ cli
 
 	// duplicates
 	.command('duplicates', 'Chercher les doublons dans un fichier')
-	.argument('<file>', 'Le fichier .bp à analyser')
+	.argument('<rep>', 'Le dossier contenant les fichiers .bp à analyser')
 	.option('-s, --show', 'Afficher les détails des doublons trouvés', { validator : cli.BOOLEAN, default: false })
-	.option('-d, --delete', 'Supprimer les doublons trouvés', { validator : cli.BOOLEAN, default: false })
-	.option('--auto', 'Supprimer automatiquement les doublons trouvés', { validator : cli.BOOLEAN, default: false })
-	.option('--simulation', 'Ne pas supprimer les doublons trouvés, mais afficher ce qui serait supprimé', { validator : cli.BOOLEAN, default: false })
-	.action(({args, options, logger}) => {
-		fs.readFile(args.file, 'utf8', async function (err,data) {
-			if (err) {
-				return logger.warn(err);
+	.option('--domain <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
+	.action(async ({args, options, logger}) => {
+			let files = GetAllFiles(args);
+			if(options.domain.length > 0){
+				const results = await Promise.all(
+					files.map(async (file) => ({
+						file,
+						domain: await GetDomain(file),
+					}))
+				);
+				files = results
+				.filter(({ domain }) => options.domain.includes(domain))
+				.map(({ file }) => file);
+				if (files.length === 0) {
+					logger.info("Aucun fichier correspondant aux domaines spécifiés n'a été trouvé.".yellow);
+					return;
+				}
 			}
-			const records = await PreparateTable(args.file);
-			let duplicates = Duplicates(records);
+			for(let file of files){
+				const records = await PreparateTable(file);
+				let duplicates = Duplicates(records);
+				logger.info('-------------' + await GetDomain(file) + '-------------');
 
-			if(duplicates.SamePerson.length === 0 && duplicates.SameCompany.length === 0){
-				logger.info("Pas de doublons trouvés".green);
-			}else{
-				logger.info("Doublons trouvés à ces positions: ");
-				let categories = Object.entries(duplicates);   // [["samePerson", [[1, 3], [2, 4]]], ["sameCompany", [[...]]]]
-				let a_jour = categories.pop();   // ["AJour", {person: [1, 4], company: [2]}]
-				a_jour = a_jour[1];  // {person: [1, 4], company: [2]}
-				
-				ShowAllProspects(categories, a_jour, records, options, logger);
-
-				// Option delete ou simulation, on supprime les doublons trouvés
-				if (options.delete || options.simulation) {
-         			await DeleteDuplicates(records, duplicates, options, logger, args.file);
-      			}
-			}
-		});
-
-			
+				if(duplicates.SamePerson.length === 0 && duplicates.SameCompany.length === 0){
+					logger.info("Pas de doublons trouvés".green);
+				}else{
+					logger.info("Doublons trouvés à ces positions: ");
+					let categories = Object.entries(duplicates);   // [["samePerson", [[1, 3], [2, 4]]], ["sameCompany", [[...]]]]
+					let a_jour = categories.pop();   // ["AJour", {person: [1, 4], company: [2]}]
+					a_jour = a_jour[1];  // {person: [1, 4], company: [2]}
+					
+					ShowAllProspects(categories, a_jour, records, options, logger);
+				}
+				logger.info("");
+		};	
 	})
 
+	.command('resoudre', 'Résoudre les doublons dans un fichier')
+	.argument('<rep>', 'Le dossier contenant les fichiers .bp à analyser')
+	.option('--auto', 'Supprimer automatiquement les doublons trouvés', { validator : cli.BOOLEAN, default: false })
+	.option('--simulation', 'Ne pas supprimer les doublons trouvés, mais afficher ce qui serait supprimé', { validator : cli.BOOLEAN, default: false })
+	.option('--domain <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
+	.action(async ({args, options, logger}) => {
+			let files = GetAllFiles(args);
+			if(options.domain.length > 0){
+				const results = await Promise.all(
+					files.map(async (file) => ({
+						file,
+						domain: await GetDomain(file),
+					}))
+				);
+				files = results
+				.filter(({ domain }) => options.domain.includes(domain))
+				.map(({ file }) => file);
+				if (files.length === 0) {
+					logger.info("Aucun fichier correspondant aux domaines spécifiés n'a été trouvé.".yellow);
+					return;
+				}
+			}
+			for(let file of files){
+				const records = await PreparateTable(file);
+				let duplicates = Duplicates(records);
+				logger.info('-------------' + await GetDomain(file) + '-------------');
+				await DeleteDuplicates(records, duplicates, options, logger, file);
+				logger.info("");
+			}	
+		});
 
 const EF_COMMANDS = new Set(['coordination', 'vue-secteurs', 'chronologie']);
 if (EF_COMMANDS.has(process.argv[2])) {

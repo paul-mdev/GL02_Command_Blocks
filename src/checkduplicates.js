@@ -156,8 +156,36 @@ async function AskWhichToKeep(group, best, table, logger) {      // Montre les f
     }
 }
 
+function ShowAJour(a_jour, table, logger, i, key, options) {
+    const type = (key === "SamePerson") ? "person" : "company";
+    const index = a_jour[type][i];
+    logger.info("Prospect le plus à jour: " + index);
+    if (options.show) {
+        logger.info("    [" + index + "] " + describeProspect(table[index]));
+    }
+}
 
 /*---------------------------Code Export------------------------------------*/
+
+async function GetDomain(file){
+
+    const parser = new BpParser();
+    await parser.load([file]);
+
+    // Récupérer sous forme de tableau :
+    const domaines = [...parser.domains];
+    return domaines[0];  // On retourne le premier domaine trouvé (il n'y en a qu'un normalement)
+}
+
+function GetAllFiles(args, extension) {
+    const entries = fs.readdirSync(args.rep, { withFileTypes: true });
+    const files_name = entries.filter((e) => e.isFile()).map((e) => e.name);
+    const paths = entries.filter((e) => e.isFile()).map((e) => path.join(args.rep, e.name));
+    const all = fs.readdirSync(args.rep, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => path.join(e.parentPath, e.name));
+    return all.filter((f) => path.extname(f) === '.bp');
+}
 
 async function PreparateTable(file) {
   const parser = new BpParser();                      
@@ -186,6 +214,7 @@ async function DeleteDuplicates(table, duplicates, options, logger, file) {
     let to_remove = [];                                          // positions des fiches à supprimer
     let to_keep = [];                                            // positions des fiches conservées
 
+    
     // 1) Pour chaque groupe de même personne : quelle fiche garder ?
     for (let i = 0; i < duplicates.SamePerson.length; i++) {
         const group = duplicates.SamePerson[i];
@@ -196,6 +225,8 @@ async function DeleteDuplicates(table, duplicates, options, logger, file) {
             continue;                                            // en auto, personne pour trancher : on ne touche à rien
         }
         if (!options.auto) {                                     // INTERRUPTEUR 1 : sans --auto, on demande
+            logger.info("Groupe " + (i + 1) + " :");
+            logger.info("  Même personne : " + group.join(", "));
             keep = await AskWhichToKeep(group, keep, table, logger);
         }
 
@@ -217,7 +248,6 @@ async function DeleteDuplicates(table, duplicates, options, logger, file) {
         to_keep.forEach((index) => logger.info("    [" + index + "] " + describeProspect(table[index])));
         return;
     }
-
     // 3) Sinon : sauvegarde d'abord, écriture ensuite
     const nomFichier = path.basename(file);
     const fichierDestination = path.join('../backups', `${nomFichier}.${Date.now()}.bak`);
@@ -233,20 +263,11 @@ function describeProspect(p) {
         + '\n      Remarque : ' + (p.remark || '(aucune)');
 }
 
-function ShowAJour(a_jour, table, logger, i, key, options) {
-    const type = (key === "SamePerson") ? "person" : "company";
-    const index = a_jour[type][i];
-    logger.info("Prospect le plus à jour: " + index);
-    if (options.show) {
-        logger.info("    [" + index + "] " + describeProspect(table[index]));
-    }
-}
-
 function ShowAllProspects(categories, a_jour, records, options, logger) {
     for (const [key, groups] of categories) {
         if (groups.length === 0) continue;            // rien dans cette catégorie : on passe
 
-        logger.info('---------' + key + ":"+ '---------');
+        logger.info('----' + key + ":"+ '----');
         groups.forEach((group, i) => {
             logger.info("  Groupe de doublons " + (i + 1) + ": " + group.join(", "));
 
@@ -261,4 +282,4 @@ function ShowAllProspects(categories, a_jour, records, options, logger) {
     }
 }
 
-module.exports = {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates};
+module.exports = {Duplicates, PreparateTable, describeProspect, ShowAllProspects, DeleteDuplicates, GetDomain, GetAllFiles};
