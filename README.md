@@ -75,27 +75,27 @@ Au moins un domaine est requis. Les prospects équivalents des domaines sélecti
 
 ## EF03 - Vérifier les doublons
 ```powershell
-node src/caporalCli.js duplicates <target>
+node src/caporalCli.js doublons .\data_SujetB
+node src/caporalCli.js doublons .\data_SujetB --domaine "Portiques de sécurité"
 ```
-target pouvant être un dossier ou un fichier
-Avec `--domain`, on peut spécifier un ou plusieurs domaines sur le•s quel•s travailler. Exemple: `--domain 'domaine1','domaine2'`\
+La cible peut être un dossier ou un fichier. Avec `--domaine`, on peut spécifier un ou plusieurs domaines à analyser, en répétant l'option.\
 Donne les groupes de doublons: ceux d'une même personne, et ceux d'une même entreprise. Le prospect le plus à jour est donné selon les dates en remarques. Si aucun prospect n'est à jour (pas de dates) la valeur renvoyée est -1
 `-s` ou `--show` pour afficher les prospects
 
 ## EF04 - Suppression des doublons
 On utilise aussi la fonction resoudre:
 ```powershell
-node src/caporalCli.js resoudre <target>
+node src/caporalCli.js resoudre .\data_SujetB --simulation
+node src/caporalCli.js resoudre .\data_SujetB --domaine "Portiques de sécurité" --auto --simulation
 ```
-target pouvant être un dossier ou un fichier
-Avec `--domain`, on peut spécifier un ou plusieurs domaines sur le•s quel•s travailler. Exemple: `--domain 'domaine1','domaine2'`\
-On ne peut supprimer que les doublons de personnes et pas d'entreprises. L'information du doublon d'entreprise est quand même donnée par la fonction duplicates.\
+La cible peut être un dossier ou un fichier. Avec `--domaine`, on peut spécifier un ou plusieurs domaines à analyser, en répétant l'option.\
+On ne peut supprimer que les doublons de personnes et pas d'entreprises. L'information du doublon d'entreprise est quand même donnée par la commande doublons.\
 L'option `--auto`sert à effectuer la suppression automatiquement selon le prospect le plus à jour\
 Pour entrer en mode simulation ajouter l'option `--simulation`, pour afficher ce que le mode de suppression ferait sans rien effectuer sur les fichiers\
 Dans l'impossibilité de faire un tableau avec le logger, le choix a été fait d'afficher les prospects en ligne quand on est pas en mode automatique.\
 En dehors du mode automatique, le programme affiche les fiches et demande en console de faire un choix. Cette fonction entre en contradiction avec ENF02 mais le choix a été fait de respecter EF04 dans ce cas.\
 Exemple d'option:\
-`--domain 'Boissons et fontaine à eau' --auto --simulation` pour simuler une suppression automatique uniquement dans le domaine 'Boissons et fontaine à eau'.\
+`--domaine 'Boissons et fontaine à eau' --auto --simulation` pour simuler une suppression automatique uniquement dans le domaine 'Boissons et fontaine à eau'.\
 Étant donné le conflit entre la description rapide et détaillée de EF04, nous avons décidé de ne jamais perdre les remarques et donc de les concaténer à chaque suppression.
 
 ## EF07 — Coordination des sollicitations

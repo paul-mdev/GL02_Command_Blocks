@@ -194,14 +194,14 @@ cli
 		
 	})
 
-	// duplicates
-	.command('duplicates', 'Chercher les doublons dans un fichier')
+	// doublons
+	.command('doublons', 'Chercher les doublons dans un fichier')
 	.argument('<target>', 'Le dossier contenant les fichiers .bp à analyser ou un fichier directement')
 	.option('-s, --show', 'Afficher les détails des doublons trouvés', { validator : cli.BOOLEAN, default: false })
-	.option('--domain <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
+	.option('--domaine <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
 	.action(async ({args, options, logger}) => {
 			let files = GetAllFiles(args);
-			if(options.domain.length > 0){
+			if(options.domaine.length > 0){
 				const results = await Promise.all(
 					files.map(async (file) => ({
 						file,
@@ -209,7 +209,7 @@ cli
 					}))
 				);
 				files = results
-				.filter(({ domain }) => options.domain.includes(domain))
+				.filter(({ domain }) => options.domaine.includes(domain))
 				.map(({ file }) => file);
 				if (files.length === 0) {
 					logger.info("Aucun fichier correspondant aux domaines spécifiés n'a été trouvé.".yellow);
@@ -239,10 +239,10 @@ cli
 	.argument('<target>', 'Le dossier contenant les fichiers .bp à analyser ou un fichier directement')
 	.option('--auto', 'Supprimer automatiquement les doublons trouvés', { validator : cli.BOOLEAN, default: false })
 	.option('--simulation', 'Ne pas supprimer les doublons trouvés, mais afficher ce qui serait supprimé', { validator : cli.BOOLEAN, default: false })
-	.option('--domain <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
+	.option('--domaine <domain...>', 'Domaine à analyser (répétable)', { validator: cli.ARRAY, default: [] })
 	.action(async ({args, options, logger}) => {
 			let files = GetAllFiles(args);
-			if(options.domain.length > 0){
+			if(options.domaine.length > 0){
 				const results = await Promise.all(
 					files.map(async (file) => ({
 						file,
@@ -250,7 +250,7 @@ cli
 					}))
 				);
 				files = results
-				.filter(({ domain }) => options.domain.includes(domain))
+				.filter(({ domain }) => options.domaine.includes(domain))
 				.map(({ file }) => file);
 				if (files.length === 0) {
 					logger.info("Aucun fichier correspondant aux domaines spécifiés n'a été trouvé.".yellow);

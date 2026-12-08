@@ -184,7 +184,7 @@ async function GetDomain(file){
 }
 
 function GetAllFiles(args) {
-    const target = args.file || args.dir;
+    const target = args.target || args.file || args.dir;
     const stats = fs.statSync(target);
 
     if (stats.isFile()) {
